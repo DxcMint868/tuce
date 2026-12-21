@@ -1,8 +1,8 @@
-# GroundTruth 實證
+# Factory research for credit analysts
 
-Did a factory increase capacity for a specific product, or did it move existing equipment? GroundTruth is a proposed research agent for Hong Kong credit analysts checking manufacturing claims against Vietnamese filings.
+Did a factory increase capacity for a specific product, or did it move existing equipment? The proposed agent helps Hong Kong credit analysts check manufacturing claims against Vietnamese filings.
 
-**Start with [the loan example](GroundTruth.md)** for the problem, evidence and proposed answer.
+**Start with [the loan example](brief.md)** for the problem, evidence and proposed answer.
 
 ## Project plans
 

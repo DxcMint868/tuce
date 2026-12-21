@@ -15,7 +15,7 @@ Ask a credit analyst how they checked the last overseas expansion they reviewed,
 
 ## First working version
 
-1. Follow the two sources in [the brief](../GroundTruth.md). Verify the parent–subsidiary link in the HKEX report and the local operator, project ID, and amendment dates in the Vietnamese application. Record page and table references before automating extraction.
+1. Follow the two sources in [the brief](../brief.md). Verify the parent–subsidiary link in the HKEX report and the local operator, project ID, and amendment dates in the Vietnamese application. Record page and table references before automating extraction.
 2. Save source URLs, retrieval dates, document versions and reviewed excerpts. Keep full PDFs in a local cache. Extract the original Vietnamese product label, site, building, revision, measure, unit, value and source location. Preserve both columns of each comparison. A blank cell is unknown unless the source defines it.
 3. Compare like with like in code. For this product, D4 goes from 10 to 0 lines and D9 goes from 20 to 30. Use the transfer note in Table 1.18 to explain why. Check Table 1.1 separately for annual capacity. Line counts alone cannot tell us throughput.
 4. Generate a short Markdown answer with the finding, an arithmetic breakdown, original-language evidence, limitations, and the next document to request. Verify the answer before adding a web interface.
