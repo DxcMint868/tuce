@@ -1,0 +1,31 @@
+# 02. Evaluate factual accuracy and usefulness
+
+## Steps
+
+- [ ] Independently label the development case and a second manufacturer's filings.
+- [ ] Exercise wrong-site, missing-evidence and conflicting-revision cases.
+- [ ] Compare the agent with a general research assistant under equal conditions.
+- [ ] Report raw results and ask an analyst to check the conclusions.
+
+## Cases
+
+| Input | Expected behavior |
+| --- | --- |
+| Luxshare Nghệ An 2, Table 1.18 | Report 30 lines before and after for headphones/audio components. Cite the transfer note for the explanation. |
+| Same project, Table 1.1 | Distinguish unchanged 12 million units/year for this category from site totals of 108,830,000 and 118,329,000 across categories. |
+| Only the D9 row | Report the building-level change; leave the site-wide change unresolved. |
+| A question about shipments, with only planned capacity available | Request production or shipment records. Do not estimate shipments. |
+| Similar company name, different project | Do not merge records without evidence. |
+| Two conflicting figures for the same scope and period | Cite both. Check whether one supersedes the other; otherwise flag for review. |
+
+Use the [Goertek Microelectronics Vina application](https://datafiles.nghean.gov.vn/nan-ubnd/2916/steeringdocument/Bao_cao_cap_lai_GPMT_Goertek_1762510033-trang.pdf) as a candidate second case. Have a reviewer label the relevant rows and scope before the first run. Keep these labels out of prompts, indexes and examples. Mark deliberately altered documents as synthetic.
+
+## Fair comparison
+
+First give both systems the same question and source packet to isolate interpretation. Then run a separate discovery test starting with just the company and question. Record available tools, model, source cutoff, time budget, and retrieval failures. Save each output before reviewing it.
+
+For each run, report correct numeric comparisons / attempted comparisons, source-supported claims / factual claims, unresolved questions correctly left open / questions requiring abstention, and missed required findings. Count wrong-entity joins separately. Time the human review from opening the result to checking the final citation.
+
+## Release criteria
+
+Block a demo that invents a citation, confuses planned capacity with actual output, or silently combines different sites. Publish failures and sample sizes alongside successes. Ask the reviewer which follow-up request changed after reading the report. A small benchmark demonstrates behavior on those cases only.
