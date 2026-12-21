@@ -1,8 +1,6 @@
-# Contributor guide
+# GroundTruth contributor guide
 
-Start with [the cofounder brief](brief.md). The agent helps a credit analyst check one claim about an overseas factory before asking a borrower for supporting records. The analyst makes the lending decision.
-
-Use plain descriptions such as “factory research agent” until the team picks a name. Readers should understand the purpose without knowing machine learning terminology.
+Start with [the cofounder brief](GroundTruth.md). GroundTruth helps a credit analyst check one claim about an overseas factory before asking a borrower for supporting records. The analyst makes the lending decision.
 
 ## Working order
 
