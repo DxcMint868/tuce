@@ -1,4 +1,4 @@
-# GroundTruth 實證
+# Tuce 實證
 
 Did a factory increase capacity for a specific product, or did it move existing equipment? GroundTruth is a proposed research agent for Hong Kong credit analysts checking manufacturing claims against Vietnamese filings.
 
