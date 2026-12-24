@@ -1,0 +1,22 @@
+{
+  "products": {
+    "headphones_audio_components": {
+      "en": "Headphones / audio components",
+      "zh": "耳機／聲學組件",
+      "labels_vi": ["Tai nghe, cấu kiện âm thanh", "Tai nghe/cấu kiện âm thanh"],
+      "alignment": "Table 1.18 and Table 1.1 use the same words; only the separator differs (comma vs slash). Reviewer aligned them."
+    },
+    "audio_accessories_housings": {
+      "en": "Audio accessories / headphone housings",
+      "zh": "聲學配件／耳機外殼",
+      "labels_vi": ["Phụ kiện âm thanh, vỏ tai nghe"],
+      "alignment": "Table 1.18 only. Not merged with Table 1.1 'Vỏ tai nghe' (headphone housings), whose label omits 'phụ kiện âm thanh'."
+    },
+    "headphone_housings": {
+      "en": "Headphone housings",
+      "zh": "耳機外殼",
+      "labels_vi": ["Vỏ tai nghe"],
+      "alignment": "Table 1.1 only (industry code 2610)."
+    }
+  }
+}

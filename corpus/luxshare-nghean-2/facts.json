@@ -1,0 +1,213 @@
+{
+  "case_id": "luxshare-nghean-2",
+  "reviewed_by": "manual review against cached PDFs, 2026-12-24",
+  "note": "Runtime evidence only. Expected answers live in benchmarks/, never here. Each fact keeps the reviewer's reading of the original wording (quote) and verbatim fragments (anchors) that code checks against the cited page.",
+  "entities": [
+    {
+      "id": "ent-parent",
+      "role": "parent",
+      "name": "Luxshare Precision Industry Co., Ltd.",
+      "identifiers": {"hkex_stock_code": "2475"},
+      "citation": {"source_id": "hkex-2475-ir2026", "printed_page": null, "pdf_page": 1, "anchors": ["Stock Code : 2475"]}
+    },
+    {
+      "id": "ent-subsidiary-hkex",
+      "role": "subsidiary_as_reported_by_parent",
+      "name": "Luxshare-ICT (Nghe An) Limited",
+      "identifiers": {},
+      "attributes": {"registered_capital": "USD180 million", "place_of_registration": "Vietnam", "shareholding": "100.00%", "method": "Establishment"},
+      "citation": {"source_id": "hkex-2475-ir2026", "printed_page": 302, "table": "Subsidiaries", "anchors": ["Luxshare-ICT (Nghe An) Limited USD180 million Vietnam Vietnam Processing and 100.00% Establishment"]}
+    },
+    {
+      "id": "ent-operator",
+      "role": "operator",
+      "name": "Công ty TNHH Luxshare – ICT (Nghệ An)",
+      "identifiers": {"vn_enterprise_code": "2901993406", "vn_tax_code": "2901993406"},
+      "citation": {"source_id": "nghean-gpmt-luxshare-ict-nghean-2", "printed_page": 1, "anchors": ["Công ty TNHH Luxshare – ICT (Nghệ An)", "mã số doanh nghiệp: 2901993406"]}
+    },
+    {
+      "id": "ent-project",
+      "role": "project",
+      "name": "Luxshare – ICT (Nghệ An) 2",
+      "identifiers": {"vn_investment_project_code": "2010091588"},
+      "attributes": {"site": "Khu công nghiệp VSIP Nghệ An, xã Hưng Nguyên, tỉnh Nghệ An", "investment_certificate_amendments": ["2022-10-31 initial", "2023-10-17 #1", "2024-08-27 #2", "2024-11-22 #3", "2025-05-15 #4", "2025-08-07 #5"]},
+      "citation": {"source_id": "nghean-gpmt-luxshare-ict-nghean-2", "printed_page": 1, "anchors": ["mã số dự án 2010091588", "điều chỉnh lần thứ tư ngày 15/05/2025", "điều chỉnh lần thứ 5 ngày 07/8/2025"]}
+    }
+  ],
+  "links": [
+    {
+      "from": "ent-subsidiary-hkex",
+      "to": "ent-operator",
+      "basis": "name_match",
+      "note": "English name in the HKEX report matches the Vietnamese operator name (Công ty TNHH = limited company). The HKEX report gives no Vietnamese enterprise code, so no shared identifier confirms the link."
+    },
+    {"from": "ent-operator", "to": "ent-project", "basis": "same_document", "note": "The permit application names the operator as project owner (Chủ dự án)."}
+  ],
+  "revisions": {
+    "t118-approved": {"label_vi": "Theo quyết định phê duyệt báo cáo ĐTM số 386/QĐ-BTNMT ngày 10/2/2025 và theo GPMT số 12/GPMT-XDMT ngày 1/4/2025", "phase": "before", "status": "approved"},
+    "t118-adjusted": {"label_vi": "Hạng mục công trình của Dự án điều chỉnh (nâng công suất và bổ sung sản phẩm mới)", "phase": "after", "status": "proposed"},
+    "t118-factory-after": {"label_vi": "Hạng mục công trình của toàn Nhà máy sau khi điều chỉnh", "phase": "after", "status": "proposed"},
+    "t11-cert3": {"label_vi": "Theo Giấy CNĐT lần 03 ngày 22/11/2024 và GPMT số 12/GPMT-XDMT ngày 1/4/2025", "phase": "before", "status": "approved", "amendments": ["2024-11-22 #3"]},
+    "t11-cert5": {"label_vi": "Theo Giấy CNĐT lần 05 ngày 07/8/2025", "phase": "after", "status": "registered", "amendments": ["2025-08-07 #5"]}
+  },
+  "coverage": [
+    {
+      "table": "Bảng 1.18",
+      "site": "khu đất số 1",
+      "product_key": "headphones_audio_components",
+      "buildings": ["Nhà xưởng D4", "Nhà xưởng D9"],
+      "rows_reviewed": ["1.1", "1.2", "1.3", "1.4", "1.5", "1.10", "1.11", "1.12"],
+      "row_numbers_absent": ["1.6", "1.7", "1.8", "1.9"],
+      "note": "The table numbering jumps from 1.5 to 1.10. Totals cover only the buildings the table lists."
+    },
+    {
+      "table": "Bảng 1.18",
+      "site": "khu đất số 1",
+      "product_key": "audio_accessories_housings",
+      "buildings": ["Nhà xưởng D4", "Nhà xưởng D9"],
+      "rows_reviewed": ["1.1", "1.2", "1.3", "1.4", "1.5", "1.10", "1.11", "1.12"],
+      "row_numbers_absent": ["1.6", "1.7", "1.8", "1.9"],
+      "note": "The table numbering jumps from 1.5 to 1.10. Totals cover only the buildings the table lists."
+    }
+  ],
+  "facts": [
+    {
+      "id": "t118-d4-hp-approved", "kind": "production_lines", "unit": "lines",
+      "project_id": "2010091588", "site": "khu đất số 1", "building": "Nhà xưởng D4",
+      "product_key": "headphones_audio_components", "product_label": "Tai nghe, cấu kiện âm thanh",
+      "revision": "t118-approved", "value": 10,
+      "citation": {"source_id": "nghean-gpmt-luxshare-ict-nghean-2", "printed_page": 133, "table": "Bảng 1.18", "row": "1.1",
+        "quote": "+ Tai nghe, cấu kiện âm thanh (10 dây chuyền).", "anchors": ["+ Tai nghe, cấu kiện âm thanh (10 dây chuyền)."]}
+    },
+    {
+      "id": "t118-d4-hp-adjusted", "kind": "production_lines", "unit": "lines",
+      "project_id": "2010091588", "site": "khu đất số 1", "building": "Nhà xưởng D4",
+      "product_key": "headphones_audio_components", "product_label": "Tai nghe, cấu kiện âm thanh",
+      "revision": "t118-adjusted", "value": 0,
+      "transfer": {"direction": "out", "counterpart": "Nhà xưởng D9", "lines": null},
+      "citation": {"source_id": "nghean-gpmt-luxshare-ict-nghean-2", "printed_page": 133, "table": "Bảng 1.18", "row": "1.1",
+        "quote": "+ Tai nghe, cấu kiện âm thanh (0 dây chuyền, đã chuyển sang lắp đặt ở nhà xưởng D9).",
+        "anchors": ["Tai nghe, cấu kiện âm thanh (0 dây chuyền, đã chuyển sang lắp đặt ở nhà xưởng D9)."]}
+    },
+    {
+      "id": "t118-d9-hp-approved", "kind": "production_lines", "unit": "lines",
+      "project_id": "2010091588", "site": "khu đất số 1", "building": "Nhà xưởng D9",
+      "product_key": "headphones_audio_components", "product_label": "Tai nghe, cấu kiện âm thanh",
+      "revision": "t118-approved", "value": 20,
+      "citation": {"source_id": "nghean-gpmt-luxshare-ict-nghean-2", "printed_page": 134, "table": "Bảng 1.18", "row": "1.5",
+        "quote": "+ Tai nghe, cấu kiện âm thanh (20 dây chuyền)", "anchors": ["+ Tai nghe, cấu kiện âm thanh (20 dây chuyền)"]}
+    },
+    {
+      "id": "t118-d9-hp-adjusted", "kind": "production_lines", "unit": "lines",
+      "project_id": "2010091588", "site": "khu đất số 1", "building": "Nhà xưởng D9",
+      "product_key": "headphones_audio_components", "product_label": "Tai nghe, cấu kiện âm thanh",
+      "revision": "t118-adjusted", "value": 30,
+      "transfer": {"direction": "in", "counterpart": "Nhà xưởng D4", "lines": 10, "capacity_note": "giữ nguyên công suất"},
+      "citation": {"source_id": "nghean-gpmt-luxshare-ict-nghean-2", "printed_page": 134, "table": "Bảng 1.18", "row": "1.5",
+        "quote": "+ Tai nghe, cấu kiện âm thanh (30 dây chuyền, chuyển 10 dây chuyền từ nhà xưởng D4 qua, giữ nguyên công suất).",
+        "anchors": ["+ Tai nghe, cấu kiện âm thanh (30 dây chuyền,", "chuyển 10 dây chuyền từ nhà xưởng D4 qua, giữ", "nguyên công suất)."]}
+    },
+    {
+      "id": "t118-d9-hp-factory-after", "kind": "production_lines", "unit": "lines",
+      "project_id": "2010091588", "site": "khu đất số 1", "building": "Nhà xưởng D9",
+      "product_key": "headphones_audio_components", "product_label": "Tai nghe, cấu kiện âm thanh",
+      "revision": "t118-factory-after", "value": 30,
+      "citation": {"source_id": "nghean-gpmt-luxshare-ict-nghean-2", "printed_page": 134, "table": "Bảng 1.18", "row": "1.5",
+        "quote": "+ Tai nghe, cấu kiện âm thanh (30 dây chuyền).", "anchors": ["+ Tai nghe, cấu kiện âm thanh (30 dây chuyền)."]}
+    },
+    {
+      "id": "t118-d4-acc-approved", "kind": "production_lines", "unit": "lines",
+      "project_id": "2010091588", "site": "khu đất số 1", "building": "Nhà xưởng D4",
+      "product_key": "audio_accessories_housings", "product_label": "Phụ kiện âm thanh, vỏ tai nghe",
+      "revision": "t118-approved", "value": 10,
+      "citation": {"source_id": "nghean-gpmt-luxshare-ict-nghean-2", "printed_page": 133, "table": "Bảng 1.18", "row": "1.1",
+        "quote": "+ Phụ kiện âm thanh, vỏ tai nghe (10 dây chuyền).", "anchors": ["+ Phụ kiện âm thanh, vỏ tai nghe (10 dây chuyền)."]}
+    },
+    {
+      "id": "t118-d4-acc-adjusted", "kind": "production_lines", "unit": "lines",
+      "project_id": "2010091588", "site": "khu đất số 1", "building": "Nhà xưởng D4",
+      "product_key": "audio_accessories_housings", "product_label": "Phụ kiện âm thanh, vỏ tai nghe",
+      "revision": "t118-adjusted", "value": 0,
+      "transfer": {"direction": "out", "counterpart": "Nhà xưởng D9", "lines": null},
+      "citation": {"source_id": "nghean-gpmt-luxshare-ict-nghean-2", "printed_page": 133, "table": "Bảng 1.18", "row": "1.1",
+        "quote": "+ Phụ kiện âm thanh, vỏ tai nghe (0 dây chuyền, đã chuyển sang lắp đặt ở nhà xưởng D9).",
+        "anchors": ["+ Phụ kiện âm thanh, vỏ tai nghe (0 dây chuyền, đã", "chuyển sang lắp đặt ở nhà xưởng D9)."]}
+    },
+    {
+      "id": "t118-d9-acc-approved", "kind": "production_lines", "unit": "lines",
+      "project_id": "2010091588", "site": "khu đất số 1", "building": "Nhà xưởng D9",
+      "product_key": "audio_accessories_housings", "product_label": "Phụ kiện âm thanh, vỏ tai nghe",
+      "revision": "t118-approved", "value": 20,
+      "citation": {"source_id": "nghean-gpmt-luxshare-ict-nghean-2", "printed_page": 134, "table": "Bảng 1.18", "row": "1.5",
+        "quote": "+ Phụ kiện âm thanh, vỏ tai nghe (20 dây chuyền).", "anchors": ["+ Phụ kiện âm thanh, vỏ tai nghe (20 dây chuyền)."]}
+    },
+    {
+      "id": "t118-d9-acc-adjusted", "kind": "production_lines", "unit": "lines",
+      "project_id": "2010091588", "site": "khu đất số 1", "building": "Nhà xưởng D9",
+      "product_key": "audio_accessories_housings", "product_label": "Phụ kiện âm thanh, vỏ tai nghe",
+      "revision": "t118-adjusted", "value": 20,
+      "transfer": {"direction": "in", "counterpart": "Nhà xưởng D4", "lines": 10, "capacity_note": "giữ nguyên công suất"},
+      "citation": {"source_id": "nghean-gpmt-luxshare-ict-nghean-2", "printed_page": 135, "table": "Bảng 1.18", "row": "1.5 (continued)",
+        "quote": "+ Phụ kiện âm thanh, vỏ tai nghe (20 dây chuyền, chuyển 10 dây chuyền từ nhà xưởng D4 qua, giữ nguyên công suất).",
+        "anchors": ["+ Phụ kiện âm thanh, vỏ tai nghe (20 dây chuyền, chuyển 10 dây chuyền từ nhà xưởng D4 qua, giữ nguyên công suất)."]}
+    },
+    {
+      "id": "t118-d9-acc-factory-after", "kind": "production_lines", "unit": "lines",
+      "project_id": "2010091588", "site": "khu đất số 1", "building": "Nhà xưởng D9",
+      "product_key": "audio_accessories_housings", "product_label": "Phụ kiện âm thanh, vỏ tai nghe",
+      "revision": "t118-factory-after", "value": 30,
+      "citation": {"source_id": "nghean-gpmt-luxshare-ict-nghean-2", "printed_page": 134, "table": "Bảng 1.18", "row": "1.5",
+        "quote": "+ Phụ kiện âm thanh, vỏ tai nghe (30 dây chuyền)", "anchors": ["+ Phụ kiện âm thanh, vỏ tai nghe (30 dây", "chuyền)"]}
+    },
+    {
+      "id": "t11-hp-cert3", "kind": "annual_capacity", "unit": "products/year",
+      "project_id": "2010091588", "site": "project", "building": null,
+      "product_key": "headphones_audio_components", "product_label": "Tai nghe/cấu kiện âm thanh", "industry_code": "2640",
+      "revision": "t11-cert3", "value": 12000000,
+      "citation": {"source_id": "nghean-gpmt-luxshare-ict-nghean-2", "printed_page": 4, "table": "Bảng 1.1", "row": "5 (2640)",
+        "quote": "Tai nghe/cấu kiện âm thanh | 12.000.000 | 12.000.000",
+        "anchors": ["Tai nghe/cấu kiện âm thanh 12.000.000 12.000.000", "Theo Giấy CNĐT lần 03 ngày 22/11/2024 và GPMT số 12/GPMT-XDMT ngày 1/4/2025"]}
+    },
+    {
+      "id": "t11-hp-cert5", "kind": "annual_capacity", "unit": "products/year",
+      "project_id": "2010091588", "site": "project", "building": null,
+      "product_key": "headphones_audio_components", "product_label": "Tai nghe/cấu kiện âm thanh", "industry_code": "2640",
+      "revision": "t11-cert5", "value": 12000000,
+      "citation": {"source_id": "nghean-gpmt-luxshare-ict-nghean-2", "printed_page": 4, "table": "Bảng 1.1", "row": "5 (2640)",
+        "quote": "Tai nghe/cấu kiện âm thanh | 12.000.000 | 12.000.000",
+        "anchors": ["Tai nghe/cấu kiện âm thanh 12.000.000 12.000.000", "Theo Giấy CNĐT lần 05 ngày 07/8/2025"]}
+    },
+    {
+      "id": "t11-housing-cert3", "kind": "annual_capacity", "unit": "products/year",
+      "project_id": "2010091588", "site": "project", "building": null,
+      "product_key": "headphone_housings", "product_label": "Vỏ tai nghe", "industry_code": "2610",
+      "revision": "t11-cert3", "value": 12000000,
+      "citation": {"source_id": "nghean-gpmt-luxshare-ict-nghean-2", "printed_page": 4, "table": "Bảng 1.1", "row": "1 (2610)",
+        "quote": "Vỏ tai nghe | 12.000.000 | 12.000.000", "anchors": ["Vỏ tai nghe 12.000.000 12.000.000"]}
+    },
+    {
+      "id": "t11-housing-cert5", "kind": "annual_capacity", "unit": "products/year",
+      "project_id": "2010091588", "site": "project", "building": null,
+      "product_key": "headphone_housings", "product_label": "Vỏ tai nghe", "industry_code": "2610",
+      "revision": "t11-cert5", "value": 12000000,
+      "citation": {"source_id": "nghean-gpmt-luxshare-ict-nghean-2", "printed_page": 4, "table": "Bảng 1.1", "row": "1 (2610)",
+        "quote": "Vỏ tai nghe | 12.000.000 | 12.000.000", "anchors": ["Vỏ tai nghe 12.000.000 12.000.000"]}
+    },
+    {
+      "id": "t11-total-cert3", "kind": "annual_capacity_all_products", "unit": "products/year",
+      "project_id": "2010091588", "site": "project", "building": null,
+      "product_key": "_all_products", "product_label": "Tổng",
+      "revision": "t11-cert3", "value": 108830000,
+      "citation": {"source_id": "nghean-gpmt-luxshare-ict-nghean-2", "printed_page": 5, "table": "Bảng 1.1", "row": "Tổng",
+        "quote": "Tổng | 108.830.000 | 118.329.000", "anchors": ["Tổng 108.830.000 118.329.000"]}
+    },
+    {
+      "id": "t11-total-cert5", "kind": "annual_capacity_all_products", "unit": "products/year",
+      "project_id": "2010091588", "site": "project", "building": null,
+      "product_key": "_all_products", "product_label": "Tổng",
+      "revision": "t11-cert5", "value": 118329000,
+      "citation": {"source_id": "nghean-gpmt-luxshare-ict-nghean-2", "printed_page": 5, "table": "Bảng 1.1", "row": "Tổng",
+        "quote": "Tổng | 108.830.000 | 118.329.000", "anchors": ["Tổng 108.830.000 118.329.000"]}
+    }
+  ]
+}
