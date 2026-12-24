@@ -1,0 +1,31 @@
+{
+  "case_id": "luxshare-nghean-2",
+  "note": "Fixed document set for the historical Luxshare Nghệ An 2 comparison. The permit application documents planned capacity, not current output.",
+  "sources": [
+    {
+      "id": "hkex-2475-ir2026",
+      "title": "Luxshare Precision Industry Co., Ltd. — Interim Report 2026",
+      "publisher": "HKEXnews",
+      "language": "en",
+      "url": "https://www.hkexnews.hk/listedco/listconews/sehk/2026/0824/2026082402021.pdf",
+      "retrieved": "2026-12-24",
+      "sha256": "08974677641d294024e8b74578e36dcbf661e265e3d69d9b0d0db52d86fafd83",
+      "bytes": 2519314,
+      "cache_path": "hkex/2026082402021.pdf",
+      "pdf_page_offset": 1
+    },
+    {
+      "id": "nghean-gpmt-luxshare-ict-nghean-2",
+      "title": "Báo cáo đề xuất cấp giấy phép môi trường của dự án “Luxshare – ICT (Nghệ An) 2”",
+      "publisher": "Nghệ An Provincial People's Committee document archive (datafiles.nghean.gov.vn)",
+      "language": "vi",
+      "url": "https://datafiles.nghean.gov.vn/nan-ubnd/2916/steeringdocument/Bao_cao_cap_GPMT_luxD_1755746929-trang.pdf",
+      "retrieved": "2026-12-24",
+      "pdf_mod_date": "2025-08-27",
+      "sha256": "dc6bb45f8f87ac183a7c323849f7b7e5663de8d616ab1c94e3b98f6c077eae93",
+      "bytes": 5034341,
+      "cache_path": "nghean/luxD_1755746929.pdf",
+      "pdf_page_offset": 10
+    }
+  ]
+}
