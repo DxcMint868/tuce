@@ -33,6 +33,18 @@ python3 -m tuce report --product audio_accessories_housings --out reports/access
 python3 -m tuce report --measure shipments --out reports/shipments.md
 ```
 
+Automated extraction with Claude (needs the SDK and API credentials):
+
+```sh
+uv venv && uv pip install -r requirements-extract.txt
+ant auth login        # or set ANTHROPIC_API_KEY
+.venv/bin/python -m tuce extract --pages 1,4-5,133-135     # call Claude, save the run, score it
+python3 -m tuce extract --replay .cache/extracted/luxshare-nghean-2/runs/run-<stamp>.json   # offline
+python3 -m tuce report --case .cache/extracted/luxshare-nghean-2/case
+```
+
+`extract` saves every run under `.cache/extracted/`, then prints accepted and rejected facts, the model's notes, and a score against the hand-reviewed corpus.
+
 `report` runs offline from `corpus/`. `fetch` and `verify` need the PDFs; `.cache/` and `reports/` are git-ignored.
 
 ## Test
@@ -47,4 +59,5 @@ The citation tests skip, with a message, if the PDFs have not been fetched.
 
 - `corpus/<case>/`: runtime inputs. `sources.json` (URLs, hashes, page offsets), `facts.json` (reviewed facts with original wording and anchors), `products.json`, `question.json`.
 - `benchmarks/<case>/expected.json`: expected answers. Only tests read these.
-- `tuce/`: `sources.py` (retrieval), `evidence.py` (loading, withholding evidence), `compare.py` (arithmetic and rules), `citations.py` (anchor checks), `report.py` (Markdown).
+- `tuce/`: `sources.py` (retrieval), `evidence.py` (loading, withholding evidence), `compare.py` (arithmetic and rules), `citations.py` (anchor checks), `report.py` (Markdown), `extract.py` (Claude request and run records), `ingest.py` (validating model output into facts), `extract_eval.py` (scoring against the reviewed corpus).
+- `tests/fixtures/`: synthetic inputs, labelled as such.
