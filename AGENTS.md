@@ -1,6 +1,6 @@
-# GroundTruth contributor guide
+# Tuce contributor guide
 
-Start with [the cofounder brief](GroundTruth.md). GroundTruth helps a credit analyst check one claim about an overseas factory before asking a borrower for supporting records. The analyst makes the lending decision.
+Start with [the cofounder brief](Tuce.md). Tuce helps a credit analyst check one claim about an overseas factory before asking a borrower for supporting records. The analyst makes the lending decision.
 
 ## Working order
 

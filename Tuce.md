@@ -1,4 +1,4 @@
-# GroundTruth | How does a bank check what's happening at a factory overseas?
+# Tuce | How does a bank check what's happening at a factory overseas?
 
 I have an idea for the [Hong Kong AI Agents Challenge](https://www.cyberport.hk/file/news/hong-kong-ai-agent-challenge-agents-in-actions/). We could build an AI research assistant that helps banks check whether a factory in Vietnam can make as much as a company expects to sell.
 
@@ -36,7 +36,7 @@ The loan story is fictional. Luxshare's filing openly describes the move. We pic
 
 They'd type: *“Did Luxshare's Nghệ An factory expand headphone production capacity?”*
 
-GroundTruth would find the local company, look up its filings, compare the plans, and follow clues across documents. For example, if it found ten extra lines in D9, it would check whether those lines came from elsewhere. It would return a short answer in English or Chinese, with links to the exact rows in the Vietnamese documents:
+Tuce would find the local company, look up its filings, compare the plans, and follow clues across documents. For example, if it found ten extra lines in D9, it would check whether those lines came from elsewhere. It would return a short answer in English or Chinese, with links to the exact rows in the Vietnamese documents:
 
 > **What we found:** The revised plan keeps annual headphone and audio component capacity at 12 million units. Ten lines changed buildings.
 >
