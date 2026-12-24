@@ -1,0 +1,367 @@
+{
+ "_synthetic": "Hand-written imitation of a model extraction for tests. Contains deliberate errors (marked _error). Not a real model output.",
+ "entities": {
+  "operator_name": "Công ty TNHH Luxshare – ICT (Nghệ An)",
+  "enterprise_code": "2901993406",
+  "project_name": "Luxshare – ICT (Nghệ An) 2",
+  "project_code": "2010091588",
+  "printed_page": 1,
+  "anchors": [
+   "Công ty TNHH Luxshare – ICT (Nghệ An)",
+   "mã số doanh nghiệp: 2901993406",
+   "mã số dự án 2010091588"
+  ],
+  "amendments": [
+   {
+    "number": 3,
+    "date": "2024-11-22"
+   },
+   {
+    "number": 4,
+    "date": "2025-05-15"
+   },
+   {
+    "number": 5,
+    "date": "2025-08-07"
+   }
+  ]
+ },
+ "tables": [
+  {
+   "table": "Bảng 1.18",
+   "site": "khu đất số 1",
+   "all_rows_extracted": true,
+   "row_numbers": [
+    "1.1",
+    "1.2",
+    "1.3",
+    "1.4",
+    "1.5",
+    "1.10",
+    "1.11",
+    "1.12"
+   ],
+   "columns": [
+    {
+     "column_id": "approved",
+     "label_vi": "Hạng mục công trình theo quyết định phê duyệt báo cáo ĐTM số 386/QĐ-BTNMT ngày 10/2/2025 và theo GPMT số 12/GPMT-XDMT ngày 1/4/2025",
+     "phase": "before",
+     "status": "approved",
+     "investment_certificate_amendment": null
+    },
+    {
+     "column_id": "adjusted",
+     "label_vi": "Hạng mục công trình của Dự án điều chỉnh (nâng công suất và bổ sung sản phẩm mới)",
+     "phase": "after",
+     "status": "proposed",
+     "investment_certificate_amendment": null
+    },
+    {
+     "column_id": "factory_after",
+     "label_vi": "Hạng mục công trình của toàn Nhà máy sau khi điều chỉnh",
+     "phase": "after",
+     "status": "proposed",
+     "investment_certificate_amendment": null
+    }
+   ]
+  },
+  {
+   "table": "Bảng 1.1",
+   "site": null,
+   "all_rows_extracted": true,
+   "row_numbers": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13"
+   ],
+   "columns": [
+    {
+     "column_id": "cert3",
+     "label_vi": "Theo Giấy CNĐT lần 03 ngày 22/11/2024 và GPMT số 12/GPMT-XDMT ngày 1/4/2025",
+     "phase": "before",
+     "status": "approved",
+     "investment_certificate_amendment": 3
+    },
+    {
+     "column_id": "cert5",
+     "label_vi": "Theo Giấy CNĐT lần 05 ngày 07/8/2025",
+     "phase": "after",
+     "status": "registered",
+     "investment_certificate_amendment": 5
+    }
+   ]
+  }
+ ],
+ "facts": [
+  {
+   "table": "Bảng 1.18",
+   "row": "1.1",
+   "printed_page": 133,
+   "site": "khu đất số 1",
+   "building": "Nhà xưởng D4",
+   "product_label": "Tai nghe, cấu kiện âm thanh",
+   "column_id": "approved",
+   "kind": "production_lines",
+   "value_printed": "10",
+   "quote": "+ Tai nghe, cấu kiện âm thanh (10 dây chuyền).",
+   "anchors": [
+    "+ Tai nghe, cấu kiện âm thanh (10 dây chuyền)."
+   ],
+   "transfer": {
+    "direction": "none",
+    "counterpart": null,
+    "lines": null,
+    "capacity_note": null
+   }
+  },
+  {
+   "table": "Bảng 1.18",
+   "row": "1.1",
+   "printed_page": 133,
+   "site": "khu đất số 1",
+   "building": "Nhà xưởng D4",
+   "product_label": "Tai nghe, cấu kiện âm thanh",
+   "column_id": "adjusted",
+   "kind": "production_lines",
+   "value_printed": "0",
+   "quote": "Tai nghe, cấu kiện âm thanh (0 dây chuyền, đã chuyển sang lắp đặt ở nhà xưởng D9).",
+   "anchors": [
+    "Tai nghe, cấu kiện âm thanh (0 dây chuyền, đã chuyển sang lắp đặt ở nhà xưởng D9)."
+   ],
+   "transfer": {
+    "direction": "out",
+    "counterpart": "nhà xưởng D9",
+    "lines": null,
+    "capacity_note": null
+   }
+  },
+  {
+   "table": "Bảng 1.18",
+   "row": "1.5",
+   "printed_page": 134,
+   "site": "khu đất số 1",
+   "building": "Nhà xưởng D9",
+   "product_label": "Tai nghe, cấu kiện âm thanh",
+   "column_id": "approved",
+   "kind": "production_lines",
+   "value_printed": "20",
+   "quote": "+ Tai nghe, cấu kiện âm thanh (20 dây chuyền)",
+   "anchors": [
+    "+ Tai nghe, cấu kiện âm thanh (20 dây chuyền)"
+   ],
+   "transfer": {
+    "direction": "none",
+    "counterpart": null,
+    "lines": null,
+    "capacity_note": null
+   }
+  },
+  {
+   "table": "Bảng 1.18",
+   "row": "1.5",
+   "printed_page": 134,
+   "site": "khu đất số 1",
+   "building": "Nhà xưởng D9",
+   "product_label": "Tai nghe, cấu kiện âm thanh",
+   "column_id": "adjusted",
+   "kind": "production_lines",
+   "value_printed": "30",
+   "quote": "+ Tai nghe, cấu kiện âm thanh (30 dây chuyền, chuyển 10 dây chuyền từ nhà xưởng D4 qua, giữ nguyên công suất).",
+   "anchors": [
+    "+ Tai nghe, cấu kiện âm thanh (30 dây chuyền,",
+    "chuyển 10 dây chuyền từ nhà xưởng D4 qua, giữ",
+    "nguyên công suất)."
+   ],
+   "transfer": {
+    "direction": "in",
+    "counterpart": "nhà xưởng D4",
+    "lines": 10,
+    "capacity_note": "giữ nguyên công suất"
+   }
+  },
+  {
+   "table": "Bảng 1.18",
+   "row": "1.5",
+   "printed_page": 134,
+   "site": "khu đất số 1",
+   "building": "Nhà xưởng D9",
+   "product_label": "Tai nghe, cấu kiện âm thanh",
+   "column_id": "factory_after",
+   "kind": "production_lines",
+   "value_printed": "30",
+   "quote": "+ Tai nghe, cấu kiện âm thanh (30 dây chuyền).",
+   "anchors": [
+    "+ Tai nghe, cấu kiện âm thanh (30 dây chuyền)."
+   ],
+   "transfer": {
+    "direction": "none",
+    "counterpart": null,
+    "lines": null,
+    "capacity_note": null
+   }
+  },
+  {
+   "table": "Bảng 1.18",
+   "row": "1.3",
+   "printed_page": 134,
+   "site": "khu đất số 1",
+   "building": "Nhà xưởng D6",
+   "product_label": "Dây cáp, dây kết nối thiết bị điện tử",
+   "column_id": "approved",
+   "kind": "production_lines",
+   "value_printed": "40",
+   "quote": "+ Dây cáp, dây kết nối thiết bị điện tử (45 dây chuyền).",
+   "anchors": [
+    "+ Dây cáp, dây kết nối thiết bị điện tử (45 dây chuyền)."
+   ],
+   "transfer": {
+    "direction": "none",
+    "counterpart": null,
+    "lines": null,
+    "capacity_note": null
+   },
+   "_error": "invented anchor"
+  },
+  {
+   "table": "Bảng 1.1",
+   "row": "5",
+   "printed_page": 4,
+   "site": null,
+   "building": null,
+   "product_label": "Tai nghe/cấu kiện âm thanh",
+   "column_id": "cert3",
+   "kind": "annual_capacity",
+   "value_printed": "12.000.000",
+   "quote": "Tai nghe/cấu kiện âm thanh 12.000.000 12.000.000",
+   "anchors": [
+    "Tai nghe/cấu kiện âm thanh 12.000.000 12.000.000"
+   ],
+   "transfer": {
+    "direction": "none",
+    "counterpart": null,
+    "lines": null,
+    "capacity_note": null
+   }
+  },
+  {
+   "table": "Bảng 1.1",
+   "row": "5",
+   "printed_page": 4,
+   "site": null,
+   "building": null,
+   "product_label": "Tai nghe/cấu kiện âm thanh",
+   "column_id": "cert5",
+   "kind": "annual_capacity",
+   "value_printed": "12.000.000",
+   "quote": "Tai nghe/cấu kiện âm thanh 12.000.000 12.000.000",
+   "anchors": [
+    "Tai nghe/cấu kiện âm thanh 12.000.000 12.000.000"
+   ],
+   "transfer": {
+    "direction": "none",
+    "counterpart": null,
+    "lines": null,
+    "capacity_note": null
+   }
+  },
+  {
+   "table": "Bảng 1.1",
+   "row": "1",
+   "printed_page": 4,
+   "site": null,
+   "building": null,
+   "product_label": "Vỏ tai nghe",
+   "column_id": "cert5",
+   "kind": "annual_capacity",
+   "value_printed": "18.000.000",
+   "quote": "Vỏ tai nghe 12.000.000 12.000.000",
+   "anchors": [
+    "Vỏ tai nghe 12.000.000 12.000.000"
+   ],
+   "transfer": {
+    "direction": "none",
+    "counterpart": null,
+    "lines": null,
+    "capacity_note": null
+   },
+   "_error": "value not in anchors"
+  },
+  {
+   "table": "Bảng 1.1",
+   "row": "11",
+   "printed_page": 5,
+   "site": null,
+   "building": null,
+   "product_label": "Đóng gói bộ sạc bút cảm ứng siêu mỏng",
+   "column_id": "cert5",
+   "kind": "annual_capacity",
+   "value_printed": "60.0000",
+   "quote": "60.0000",
+   "anchors": [
+    "60.0000"
+   ],
+   "transfer": {
+    "direction": "none",
+    "counterpart": null,
+    "lines": null,
+    "capacity_note": null
+   },
+   "_error": "ambiguous number"
+  },
+  {
+   "table": "Bảng 1.1",
+   "row": "Tổng",
+   "printed_page": 5,
+   "site": null,
+   "building": null,
+   "product_label": "Tổng",
+   "column_id": "cert3",
+   "kind": "annual_capacity_all_products",
+   "value_printed": "108.830.000",
+   "quote": "Tổng 108.830.000 118.329.000",
+   "anchors": [
+    "Tổng 108.830.000 118.329.000"
+   ],
+   "transfer": {
+    "direction": "none",
+    "counterpart": null,
+    "lines": null,
+    "capacity_note": null
+   }
+  },
+  {
+   "table": "Bảng 1.1",
+   "row": "Tổng",
+   "printed_page": 5,
+   "site": null,
+   "building": null,
+   "product_label": "Tổng",
+   "column_id": "cert5",
+   "kind": "annual_capacity_all_products",
+   "value_printed": "118.329.000",
+   "quote": "Tổng 108.830.000 118.329.000",
+   "anchors": [
+    "Tổng 108.830.000 118.329.000"
+   ],
+   "transfer": {
+    "direction": "none",
+    "counterpart": null,
+    "lines": null,
+    "capacity_note": null
+   }
+  }
+ ],
+ "notes": [
+  "Row 11 prints '60.0000'; the grouping is ambiguous."
+ ]
+}
