@@ -1,0 +1,26 @@
+{
+  "note": "Benchmark answers. Never load these from tuce/ runtime code or include them in prompts.",
+  "complete": {
+    "verdict": "unchanged",
+    "capacity": {"before": 12000000, "after": 12000000},
+    "all_products_capacity": {"before": 108830000, "after": 118329000},
+    "buildings": {"Nhà xưởng D4": [10, 0], "Nhà xưởng D9": [20, 30]},
+    "site_lines": {"before": 30, "after": 30},
+    "transfers": [{"from": "Nhà xưởng D4", "to": "Nhà xưởng D9", "lines": 10, "status": "matched by origin decrease"}]
+  },
+  "without_capacity_table": {
+    "verdict": "unverified",
+    "site_lines": {"before": 30, "after": 30}
+  },
+  "only_d9_rows": {
+    "buildings": {"Nhà xưởng D9": [20, 30]},
+    "site_lines": null,
+    "transfer_status": "origin rows not in evidence"
+  },
+  "shipments_question": {"verdict": "unverified"},
+  "accessories_conflict": {
+    "conflict_building": "Nhà xưởng D9",
+    "conflict_values": [20, 30],
+    "site_lines": null
+  }
+}
