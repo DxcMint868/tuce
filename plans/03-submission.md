@@ -2,7 +2,7 @@
 
 ## Steps
 
-- [ ] Register early and confirm the application number.
+- [ ] Register early and confirm the application number. *2026-12-24: the official page returned HTTP 403 to an automated fetch, so the instructions are unconfirmed. A team member must check them in a browser and register now: five working days from 24 December, across the Hong Kong public holidays on 25–26 December and 1 January, runs past the 3 January deadline.*
 - [ ] Assemble the proposal and disclose external resources.
 - [ ] Record the investigation and one incomplete-evidence case.
 - [ ] Verify access and submit the deck and video before the deadline.

@@ -18,6 +18,8 @@
 | Similar company name, different project | Do not merge records without evidence. |
 | Two conflicting figures for the same scope and period | Cite both. Check whether one supersedes the other; otherwise flag for review. |
 
+A second candidate in the same document: in Table 1.18, electronic cable lines (“Dây cáp, dây kết nối thiết bị điện tử”) go from D6 40 + D12 80 = 120 to D6 80 + D10 120 + D12 0 = 200. The notes describe these as transfers that keep capacity unchanged (“giữ nguyên công suất”), and Table 1.1 keeps cables at 62,000,000/year. As extracted, the transfers do not reconcile. Label this case before running it.
+
 Use the [Goertek Microelectronics Vina application](https://datafiles.nghean.gov.vn/nan-ubnd/2916/steeringdocument/Bao_cao_cap_lai_GPMT_Goertek_1762510033-trang.pdf) as a candidate second case. Have a reviewer label the relevant rows and scope before the first run. Keep these labels out of prompts, indexes and examples. Mark deliberately altered documents as synthetic.
 
 ## Fair comparison
