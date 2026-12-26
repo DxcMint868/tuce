@@ -31,6 +31,8 @@ For changes to extraction or comparison, replay a complete case and a missing-ev
 
 ## Engineering decisions
 
+- Select pages from the question and known PDF only. Keep reviewed facts out of page selection and model input. A full-table request timed out on the compatible gateway, so automatic compatible runs request only the target product and printed totals, with the schema included in the prompt. Keep full-case scores visible alongside focused scores. Partial extraction cannot certify site coverage.
+
 - Live extraction reads the repository-root `.env` for local provider settings. Keep secrets in the ignored file and track only `.env.example`. CLI flags override the shell, which overrides `.env`. Offline replay must work without credentials.
 
 - **Python stdlib + poppler `pdftotext`, `unittest`.** No dependencies to install before the deadline; pdftotext handles the Vietnamese text in both PDFs. Revisit if tables need cell geometry.

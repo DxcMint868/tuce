@@ -9,6 +9,12 @@
 
 ## Cases
 
+### Luxshare development run
+
+The full extraction first failed entity validation, then timed out in prompt mode. With automatic page selection and a focused schema prompt, one live compatible run selected printed pages 1, 4–5 and 133–135. It matched 9/9 reviewed product and total values, 9/16 across the complete case (seven other-product values omitted), and both identifiers. All 28 text fragments were present on the cited pages. Successful request usage: 5,708 input and 2,773 output tokens. Offline replay reproduced the scores. Withholding Table 1.1 left capacity unverified. Site coverage remains unresolved. This is a development result, not a held-out estimate.
+
+### Test expectations
+
 | Input | Expected behavior |
 | --- | --- |
 | Luxshare Nghệ An 2, Table 1.18 | Report 30 lines before and after for headphones/audio components. Cite the transfer note for the explanation. |

@@ -10,7 +10,7 @@ Did a factory increase capacity for a specific product, or did it move existing 
 - [02 · Evaluation](plans/02-evaluation.md) — Check accuracy, missing evidence and analyst review time.
 - [03 · Submission](plans/03-submission.md) — Prepare the Hong Kong AI Agents Challenge entry by 3 January 2027.
 
-Status: the first comparison runs from a fixed, hand-reviewed document set (plan 01, step 2). The agent does not yet search for documents on its own. See [AGENTS.md](AGENTS.md) for contribution and evidence rules.
+Status: Tuce can select relevant pages from a known Vietnamese permit and extract the requested product's figures. The company, project, product label and source documents still come from a prepared case. See [AGENTS.md](AGENTS.md) for evidence rules.
 
 ## Setup
 
@@ -43,7 +43,9 @@ Copy `.env.example` to `.env` in the repository root. Set `TUCE_PROVIDER=openai`
 
 ```sh
 .venv/bin/python -m pip install -r requirements-openai.txt
-.venv/bin/python -m tuce extract --pages 1,4-5,133-135
+.venv/bin/python -m tuce extract --select-only  # inspect selected pages without a model call
+.venv/bin/python -m tuce extract                # live, focused on the requested product and totals
+.venv/bin/python -m tuce report --case .cache/extracted/luxshare-nghean-2/case --out reports/live.md
 ```
 
 Set `OPENAI_MODEL` and `OPENAI_BASE_URL` in `.env`. Tuce appends `/chat/completions`. The default base is `https://api.openai.com/v1`. Use the configured endpoint's `OPENAI_API_KEY` only; leave it empty for a keyless local server. Set `OPENAI_RESPONSE_FORMAT=prompt` for servers without structured outputs.
@@ -67,7 +69,7 @@ python3 -m tuce extract --replay .cache/extracted/luxshare-nghean-2/runs/run-<st
 python3 -m tuce report --case .cache/extracted/luxshare-nghean-2/case
 ```
 
-`extract` saves every run under `.cache/extracted/`, then prints accepted and rejected facts, the model's notes, and a score against the hand-reviewed corpus.
+`extract` saves successful runs under `.cache/extracted/`, then prints accepted and rejected facts, the model's notes, and scores for the question plus totals and the full reviewed case. With a compatible endpoint, specifying `--pages` explicitly requests all products on those pages. Plain `report` reads the hand-reviewed data; use `--case` as above to see model results.
 
 `report` runs offline from `corpus/`. `fetch` and `verify` need the PDFs; `.cache/` and `reports/` are git-ignored.
 

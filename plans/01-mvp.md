@@ -4,7 +4,7 @@
 
 - [ ] Confirm the analyst's question and check the source documents by hand. *Documents checked by hand 2026-12-24 (see Status below); the question has not yet been confirmed with an analyst.*
 - [x] Reproduce the two-building comparison from a fixed document set. *Verified 2026-12-24: `python3 -m tuce verify` finds 29/29 citation anchors on their cited pages; the report gives 30 → 30 lines and 12,000,000 → 12,000,000 units/year; withholding Table 1.1 gives “unverified”.*
-- [ ] Let the agent select and retrieve evidence for a new question. *In progress: `tuce extract` accepts Claude or an OpenAI-compatible endpoint. Tested with a fake Claude client and local HTTP server using synthetic responses. Live accuracy remains unmeasured. Page selection and filing search are still manual.*
+- [ ] Let the agent select and retrieve evidence for a new question. *Automatic page selection and live extraction verified for the existing Luxshare question. Still need an unfamiliar question and filing discovery.*
 - [ ] Deliver a reviewable report and replay the investigation locally. *Partly done: the Markdown report renders offline from the fixed corpus, and missing-evidence replays work (`--without-table`, `--without-building`). Not done: tool-action logs and replay of an agent's own search.*
 
 ## The question
