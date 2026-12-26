@@ -31,6 +31,9 @@ For changes to extraction or comparison, replay a complete case and a missing-ev
 
 ## Engineering decisions
 
+- Keep workspace filings separate by PDF digest. Search results establish candidate matches, not shared legal ownership. Preserve the distinction between live notice discovery and catalog hits. The analyst needs to see where each PDF came from.
+- Check the filing's unit, phase and scope before reporting a change. Viet Glory lists phase increments alongside whole-factory figures; multiple candidate values require review rather than summing or choosing the highest one.
+
 - Select pages from the question and known PDF only. Keep reviewed facts out of page selection and model input. A full-table request timed out on the compatible gateway, so automatic compatible runs request only the target product and printed totals, with the schema included in the prompt. Keep full-case scores visible alongside focused scores. Partial extraction cannot certify site coverage.
 
 - Live extraction reads the repository-root `.env` for local provider settings. Keep secrets in the ignored file and track only `.env.example`. CLI flags override the shell, which overrides `.env`. Offline replay must work without credentials.

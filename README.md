@@ -10,11 +10,23 @@ Did a factory increase capacity for a specific product, or did it move existing 
 - [02 · Evaluation](plans/02-evaluation.md) — Check accuracy, missing evidence and analyst review time.
 - [03 · Submission](plans/03-submission.md) — Prepare the Hong Kong AI Agents Challenge entry by 3 January 2027.
 
-Status: Tuce can select relevant pages from a known Vietnamese permit and extract the requested product's figures. The company, project, product label and source documents still come from a prepared case. See [AGENTS.md](AGENTS.md) for evidence rules.
+## Analyst workspace
+
+With Python 3.11+, Poppler and the [provider settings](#choose-an-extraction-provider) below, run:
+
+```sh
+.venv/bin/python -m tuce.workspace
+```
+
+Open http://127.0.0.1:8765 and select **New investigation**. Try `Viet Glory` / `Footwear`, `Goertek` / `Microphones` or `Luxshare` / `Headphones`. Click a figure to inspect the original quotation, page context and PDF. Completed investigations live in `.cache/investigations/` on this machine. Opening a saved report makes no model request.
+
+Discovery searches the Nghệ An public permit index and a small catalog of previously identified PDFs. Each result shows its origin. The search considers up to four matching notices, up to four PDFs and six pages per PDF. Use Vietnamese product terms for products outside the English aliases. The workspace compares annual capacity within each filing. Source text matches do not establish whether a revision was implemented. Check the cited columns before relying on the result.
+
+The CLI below reproduces the separate, detailed Luxshare line-transfer comparison from a prepared case.
 
 ## Setup
 
-Requires Python 3.11+ (tested with 3.14) and poppler's `pdftotext` (`brew install poppler`). No Python packages to install.
+Requires Python 3.11+ and Poppler (`brew install poppler`). The offline CLI requires no additional Python packages. Live investigations require the selected provider's dependencies.
 
 ## Run
 

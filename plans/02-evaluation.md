@@ -9,6 +9,14 @@
 
 ## Cases
 
+### Workspace trials beyond the development case
+
+- **Goertek / Microphones** (indexed permit, PDF pp. 12–13): 356,750,000 to 500,000,000 units/year, a design capacity increase of 143,250,000. No evidence of actual output.
+- **Viet Glory / Footwear** (live provincial archive, PDF pp. 15 and 18): the 34.6 million pair expansion and 25 million pair request appear alongside partial phases. The workspace withheld a single change and requested review.
+- **Luxshare / Headphones** (indexed permit, PDF p. 14): unchanged at 12 million units/year. This is a regression case.
+
+These are observed case results, not a general accuracy estimate. The source excerpts in `tests/test_research.py` exercise missing evidence, conflicting scopes and company/product matching without paid calls.
+
 ### Luxshare development run
 
 The full extraction first failed entity validation, then timed out in prompt mode. With automatic page selection and a focused schema prompt, one live compatible run selected printed pages 1, 4–5 and 133–135. It matched 9/9 reviewed product and total values, 9/16 across the complete case (seven other-product values omitted), and both identifiers. All 28 text fragments were present on the cited pages. Successful request usage: 5,708 input and 2,773 output tokens. Offline replay reproduced the scores. Withholding Table 1.1 left capacity unverified. Site coverage remains unresolved. This is a development result, not a held-out estimate.
