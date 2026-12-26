@@ -75,6 +75,18 @@ class Ingest(unittest.TestCase):
         a = analyse(ing.to_case("x"), Question(project_id=PROJECT, product_key=key))
         self.assertIsNone(a.site_lines)
 
+    def test_unsupported_transfer_keeps_counts_without_explaining_them(self):
+        for amount in (None, 7):
+            raw = copy.deepcopy(FIXTURE)
+            for f in raw["facts"]:
+                if f["transfer"]["direction"] == "in":
+                    f["transfer"]["lines"] = amount
+            case = ingest(raw, SRC, DEFAULT_CACHE).to_case("test")
+            a = analyse(case, Question(PROJECT, product_key("Tai nghe, cấu kiện âm thanh")))
+            self.assertFalse(a.transfers)
+            self.assertEqual(a.site_lines["after"], 30)
+            self.assertTrue(any("Matching counts alone" in gap.what for gap in a.gaps))
+
 
 if __name__ == "__main__":
     unittest.main()

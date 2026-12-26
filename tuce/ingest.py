@@ -170,6 +170,8 @@ def ingest(raw: dict, source: Source, cache, project_id: str | None = None) -> I
         value = parse_vi_number(f["value_printed"])
         if f["kind"] not in KINDS:
             reason = f"unknown kind {f['kind']}"
+        elif f["kind"] == "production_lines" and not building_label(f.get("building")):
+            reason = "production lines require a building"
         elif rid is None:
             reason = f"column {f['column_id']} not declared for {f['table']}"
         elif value is None:
@@ -197,6 +199,15 @@ def ingest(raw: dict, source: Source, cache, project_id: str | None = None) -> I
                          "row": f.get("row") or "?", "quote": f["quote"], "anchors": f["anchors"]},
         }
         t = f.get("transfer") or {}
+        if t.get("direction") in ("in", "out"):
+            note = normalise(" ".join(f["anchors"])).lower()
+            counterpart = building_label(t.get("counterpart"))
+            lines = t.get("lines")
+            if (not counterpart or counterpart.lower() not in note or "chuyển" not in note
+                    or (t["direction"] == "in" and
+                        (not lines or not re.search(rf"chuyển\s+{lines}\s+dây chuyền\b", note)))):
+                out.notes.append(f"Transfer withheld for {fid}: incomplete or unsupported transfer note.")
+                t = {}
         if t.get("direction") in ("in", "out"):
             fact["transfer"] = {"direction": t["direction"], "counterpart": building_label(t.get("counterpart")),
                                 "lines": t.get("lines")}

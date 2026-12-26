@@ -6,6 +6,12 @@ from tests.helpers import case, question, sources
 
 
 class Report(unittest.TestCase):
+    def test_missing_origin_cannot_prove_zero_net_change(self):
+        c = case().without(buildings=("Nhà xưởng D4",))
+        md = render(c, sources(), analyse(c, question()))
+        self.assertIn("Transfer reconciliation unresolved", md)
+        self.assertNotIn("net new lines from the transfer: 0", md)
+
     def test_complete_report(self):
         c = case()
         md = render(c, sources(), analyse(c, question()))

@@ -41,7 +41,7 @@ def _finding(case: Case, a: Analysis) -> str:
         parts.append(f"Planned annual capacity for {product.lower()} is **unverified**: "
                      "no capacity figures are in evidence, and line counts do not show throughput.")
     for t in a.transfers:
-        parts.append(f"{t['lines']} lines moved from {t['from']} to {t['to']} ({t['status']}).")
+        parts.append(f"The filing reports a transfer of {t['lines']} lines from {t['from']} to {t['to']} ({t['status']}).")
     if a.site_lines:
         s = a.site_lines
         parts.append(f"Lines across the buildings listed for {s['site']}: {_n(s['before'])} → {_n(s['after'])} "
@@ -77,8 +77,11 @@ def render(case: Case, sources: dict[str, Source], a: Analysis) -> str:
             out.append(f"| **Site total** | unresolved | unresolved | | {a.site_lines_unresolved} |")
         out.append("")
         for t in a.transfers:
-            out.append(f"- Transfer counted once: {t['to']} gains {t['lines']}, of which {t['lines']} came from {t['from']}; "
-                       f"net new lines from the transfer: 0.")
+            if t["status"] == "matched by origin decrease":
+                out.append(f"- Transfer counted once: {t['lines']} lines from {t['from']} to {t['to']}; "
+                           "net new lines from the transfer: 0.")
+            else:
+                out.append(f"- Transfer reconciliation unresolved: {t['status']}.")
         out.append("")
     if a.capacity:
         c = a.capacity
