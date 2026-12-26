@@ -35,15 +35,20 @@ class Score:
                 and all(a == b for _, a, b in self.entity_checks))
 
 
-def score(extracted: Case, reviewed: Case) -> Score:
+def score(extracted: Case, reviewed: Case, *, product: str | None = None) -> Score:
     def label_key(f):  # reviewed facts carry English slugs; align both sides by the Vietnamese label
         return "_all_products" if f["product_key"] == "_all_products" else product_key(f["product_label"])
 
+    scope = {product_key(product), "_all_products"} if product else None
     rev: dict[tuple, Counter] = {}
     for f in reviewed.facts:
+        if scope and label_key(f) not in scope:
+            continue
         rev.setdefault(_key(reviewed, f, label_key), Counter())[f["value"]] += 1
     ext: dict[tuple, Counter] = {}
     for f in extracted.facts:
+        if scope and label_key(f) not in scope:
+            continue
         ext.setdefault(_key(extracted, f, label_key), Counter())[f["value"]] += 1
 
     s = Score(reviewed=sum(sum(c.values()) for c in rev.values()))

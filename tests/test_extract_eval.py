@@ -13,6 +13,17 @@ SRC = sources()["nghean-gpmt-luxshare-ict-nghean-2"]
 
 
 class Score(unittest.TestCase):
+    def test_focused_score_preserves_full_case_and_counts_missing_targets(self):
+        reduced = case()
+        reduced.facts = [f for f in reduced.facts if f["product_key"] in
+                         ("headphones_audio_components", "_all_products")]
+        label = "Tai nghe, cấu kiện âm thanh"
+        focused = score(reduced, case(), product=label)
+        self.assertEqual((focused.matched, focused.reviewed), (9, 9))
+        self.assertEqual(score(reduced, case()).reviewed, 16)
+        reduced.facts.pop()
+        self.assertEqual(score(reduced, case(), product=label).matched, 8)
+
     def test_reviewed_against_itself_is_perfect(self):
         s = score(case(), case())
         self.assertEqual((s.matched, s.reviewed), (16, 16))

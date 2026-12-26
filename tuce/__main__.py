@@ -43,6 +43,7 @@ def cmd_extract(args) -> int:
 
     sources = load_sources(args.case)
     reviewed = load_case(args.case)
+    qd = json.loads((args.case / "question.json").read_text(encoding="utf-8"))
     out_dir = EXTRACT_ROOT / reviewed.case_id
     if args.replay:
         run = json.loads(args.replay.read_text(encoding="utf-8"))
@@ -57,8 +58,7 @@ def cmd_extract(args) -> int:
         if not args.pages:
             from .selection import discover
             try:
-                selection = discover(source, json.loads((args.case / "question.json").read_text(encoding="utf-8")),
-                                     DEFAULT_CACHE)
+                selection = discover(source, qd, DEFAULT_CACHE)
             except (SourceError, OSError) as exc:
                 print(f"selection failed: {exc}", file=sys.stderr)
                 return 1
@@ -87,7 +87,8 @@ def cmd_extract(args) -> int:
                 fmt = args.response_format or os.getenv("OPENAI_RESPONSE_FORMAT", "json_schema")
                 if fmt not in ("json_schema", "prompt"):
                     raise ExtractionError("OPENAI_RESPONSE_FORMAT must be json_schema or prompt")
-                request = openai_compat.build_request(source, pages, DEFAULT_CACHE, model, fmt)
+                product = qd["product_label_vi"] if selection else None
+                request = openai_compat.build_request(source, pages, DEFAULT_CACHE, model, fmt, product)
                 print(f"extracting printed pages {pages} of {source.id} with {model} ...", file=sys.stderr)
                 result = openai_compat.call_model(request, base)
             elif provider == "anthropic":
@@ -116,6 +117,8 @@ def cmd_extract(args) -> int:
         run = run_record(source, pages, request, result, provider)
         if selection:
             run["page_selection"] = selection
+            if provider == "openai":
+                run["target_product"] = product
         stamp = dt.datetime.now().strftime("%Y%m%dT%H%M%S%f")
         run_path = out_dir / "runs" / f"run-{stamp}.json"
         run_path.parent.mkdir(parents=True, exist_ok=True)
@@ -132,7 +135,6 @@ def cmd_extract(args) -> int:
                                                     ensure_ascii=False, indent=1), encoding="utf-8")
     (case_dir / "products.json").write_text(json.dumps({"products": ing.products}, ensure_ascii=False, indent=1),
                                             encoding="utf-8")
-    qd = json.loads((args.case / "question.json").read_text(encoding="utf-8"))
     qd["product_key"] = product_key(qd["product_label_vi"])
     (case_dir / "question.json").write_text(json.dumps(qd, ensure_ascii=False, indent=1), encoding="utf-8")
 
@@ -141,7 +143,10 @@ def cmd_extract(args) -> int:
         print(f"  REJECTED {r['item']}: {r['reason']}")
     for n in ing.notes:
         print(f"  NOTE {n}")
-    print("\n" + render_score(score(ing.to_case(reviewed.case_id), reviewed)))
+    extracted = ing.to_case(reviewed.case_id)
+    focus = score(extracted, reviewed, product=qd["product_label_vi"])
+    print(f"\nQuestion product + printed totals matched: {focus.matched}/{focus.reviewed}")
+    print("Full case: " + render_score(score(extracted, reviewed)))
     print(f"\nextracted case written to {case_dir}; report it with:\n  python3 -m tuce report --case {case_dir}")
     return 0
 

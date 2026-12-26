@@ -9,19 +9,25 @@ from urllib.request import Request, urlopen
 from .extract import SCHEMA, SYSTEM, ExtractionError, page_prompt
 
 
-def build_request(source, pages, cache, model, response_format):
+def build_request(source, pages, cache, model, response_format, product=None):
     if not model or not model.strip():
         raise ExtractionError("set --model or OPENAI_MODEL to the endpoint's model ID")
     texts, instruction = page_prompt(source, pages, cache)
     system = SYSTEM + "\nReturn only the extraction as one JSON object."
+    if product:
+        system = system.replace("Cover every product in the table, not only one.",
+                                "Cover only the requested product, its transfer notes and printed totals. "
+                                "Include every value column, including conflicting figures. "
+                                "Do not merge similar products. Set all_rows_extracted=false for partial tables.")
+        instruction += "\nRequested Vietnamese product label: " + json.dumps(product, ensure_ascii=False)
+    # Some compatible endpoints accept response_format but don't expose it to the model.
+    system += "\nFollow this JSON schema exactly, including nullable fields:\n" + json.dumps(SCHEMA)
     request = {"model": model}
     if response_format == "json_schema":
         request["response_format"] = {
             "type": "json_schema",
             "json_schema": {"name": "permit_extraction", "strict": True, "schema": SCHEMA},
         }
-    else:
-        system += "\nFollow this JSON schema:\n" + json.dumps(SCHEMA)
     request["messages"] = [
         {"role": "system", "content": system},
         {"role": "user", "content": texts + "\n\n" + instruction},
@@ -52,6 +58,8 @@ def call_model(request, base_url):
             data = json.load(response)
             request_id = response.headers.get("x-request-id")
     except HTTPError as exc:
+        if exc.code == 504:
+            raise ExtractionError("gateway timed out (HTTP 504); reduce the pages per request") from exc
         raise ExtractionError(f"chat endpoint returned HTTP {exc.code}; check the base URL, "
                               "key, model and response format") from exc
     except OSError as exc:
@@ -74,6 +82,10 @@ def call_model(request, base_url):
         raise ExtractionError("expected a JSON object in choices[0].message.content") from exc
     error = next(Draft202012Validator(SCHEMA).iter_errors(output), None)
     if error:
-        raise ExtractionError(f"invalid extraction at {error.json_path}: failed {error.validator} validation")
+        detail = next((e for e in error.context if e.validator != "type"), error)
+        missing = ""
+        if detail.validator == "required":
+            missing = " (missing " + ", ".join(k for k in detail.validator_value if k not in detail.instance) + ")"
+        raise ExtractionError(f"invalid extraction at {detail.json_path}: failed {detail.validator} validation{missing}")
     return {"output": output, "model": data.get("model") or request["model"], "stop_reason": reason,
             "request_id": request_id or data.get("id"), "usage": data.get("usage")}
