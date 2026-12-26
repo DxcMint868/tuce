@@ -35,7 +35,7 @@ def build_request(source, pages, cache, model, response_format, product=None):
     return request
 
 
-def call_model(request, base_url):
+def call_model(request, base_url, schema=SCHEMA):
     try:
         from jsonschema import Draft202012Validator
     except ImportError as exc:
@@ -80,7 +80,7 @@ def call_model(request, base_url):
         output = json.loads(message["content"])
     except (KeyError, IndexError, TypeError, AttributeError, ValueError) as exc:
         raise ExtractionError("expected a JSON object in choices[0].message.content") from exc
-    error = next(Draft202012Validator(SCHEMA).iter_errors(output), None)
+    error = next(Draft202012Validator(schema).iter_errors(output), None)
     if error:
         detail = next((e for e in error.context if e.validator != "type"), error)
         missing = ""
