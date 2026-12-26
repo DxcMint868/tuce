@@ -56,6 +56,14 @@ def cmd_extract(args) -> int:
         if not args.pages:
             print("--pages is required unless --replay is given", file=sys.stderr)
             return 2
+        env_file = REPO_ROOT / ".env"
+        if env_file.is_file():
+            try:
+                from dotenv import load_dotenv
+            except ImportError:
+                print("install python-dotenv in the extraction environment to read .env", file=sys.stderr)
+                return 2
+            load_dotenv(env_file, override=False, interpolate=False)
         provider = args.provider or os.getenv("TUCE_PROVIDER", "anthropic")
         if provider == "claude":
             provider = "anthropic"
@@ -66,8 +74,10 @@ def cmd_extract(args) -> int:
 
                 model = args.model or os.getenv("OPENAI_MODEL")
                 base = args.base_url or os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1")
-                request = openai_compat.build_request(source, pages, DEFAULT_CACHE, model,
-                                                      args.response_format or "json_schema")
+                fmt = args.response_format or os.getenv("OPENAI_RESPONSE_FORMAT", "json_schema")
+                if fmt not in ("json_schema", "prompt"):
+                    raise ExtractionError("OPENAI_RESPONSE_FORMAT must be json_schema or prompt")
+                request = openai_compat.build_request(source, pages, DEFAULT_CACHE, model, fmt)
                 print(f"extracting printed pages {pages} of {source.id} with {model} ...", file=sys.stderr)
                 result = openai_compat.call_model(request, base)
             elif provider == "anthropic":

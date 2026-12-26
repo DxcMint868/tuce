@@ -48,12 +48,17 @@ class CompatibleEndpoint(unittest.TestCase):
 
     @unittest.skipUnless(HAVE_PDF, "fetch the permit and install Poppler")
     def test_cli_to_report_and_offline_replay(self):
-        os.environ.update(OPENAI_BASE_URL=self.base, OPENAI_MODEL="default", OPENAI_API_KEY="test-secret")
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(patch.object(cli, "REPO_ROOT", root))
+        for name in ("TUCE_PROVIDER", "OPENAI_BASE_URL", "OPENAI_RESPONSE_FORMAT"):
+            os.environ.pop(name, None)
+        os.environ.update(OPENAI_MODEL="default", OPENAI_API_KEY="test-secret")
+        (root / ".env").write_text(f"TUCE_PROVIDER=openai\nOPENAI_BASE_URL={self.base}\n"
+                                  "OPENAI_API_KEY=ignored-file-key\nOPENAI_RESPONSE_FORMAT=json_schema\n")
         # Remove annotations, but keep deliberately incorrect facts to exercise ingestion.
         output = json.loads(json.dumps(FIXTURE), object_hook=lambda d: {
             k: v for k, v in d.items() if not k.startswith("_")})
         self.choice["message"]["content"] = json.dumps(output)
-        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.enterContext(patch.object(cli, "EXTRACT_ROOT", root))
         log = self.enterContext(contextlib.redirect_stdout(io.StringIO()))
         self.enterContext(contextlib.redirect_stderr(io.StringIO()))

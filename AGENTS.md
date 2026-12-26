@@ -31,6 +31,8 @@ For changes to extraction or comparison, replay a complete case and a missing-ev
 
 ## Engineering decisions
 
+- Live extraction reads the repository-root `.env` for local provider settings. Keep secrets in the ignored file and track only `.env.example`. CLI flags override the shell, which overrides `.env`. Offline replay must work without credentials.
+
 - **Python stdlib + poppler `pdftotext`, `unittest`.** No dependencies to install before the deadline; pdftotext handles the Vietnamese text in both PDFs. Revisit if tables need cell geometry.
 - **Facts are hand-reviewed in `corpus/<case>/facts.json` for now.** Plan 01 step 2 reproduces the comparison from a fixed document set. Automated extraction (step 3) must write the same schema so comparison and reports stay unchanged.
 - **Citations carry the reviewer's quote plus verbatim `anchors`.** Table cells wrap across columns in the extracted text, so a full quote rarely appears contiguously. Each anchor must occur on the cited page in either the raw or the `-layout` text after whitespace/NFC normalisation. `printed_page` + the source's `pdf_page_offset` gives the PDF page; `pdf_page` overrides it for unnumbered pages such as covers.

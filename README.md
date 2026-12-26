@@ -37,17 +37,16 @@ python3 -m tuce report --measure shipments --out reports/shipments.md
 
 Create a Python 3.11+ virtual environment once (`python3 -m venv .venv`). Run `python3 -m tuce fetch` first. Install only the dependency file for the provider you use.
 
+Copy `.env.example` to `.env` in the repository root. Set `TUCE_PROVIDER=openai` or `TUCE_PROVIDER=claude` and fill in the matching settings. Live extraction reads `.env` automatically. CLI flags take precedence over shell variables, then `.env`, then defaults.
+
 **OpenAI-compatible Chat Completions** (no Anthropic account needed):
 
 ```sh
 .venv/bin/python -m pip install -r requirements-openai.txt
-export TUCE_PROVIDER=openai
-export OPENAI_BASE_URL=http://127.0.0.1:8000/v1
-export OPENAI_MODEL=your-served-model-id
 .venv/bin/python -m tuce extract --pages 1,4-5,133-135
 ```
 
-Replace the example URL and model with your server's settings. Tuce appends `/chat/completions`. The default base is `https://api.openai.com/v1`. If `OPENAI_API_KEY` is set, Tuce sends it to the configured endpoint as a bearer token. Use that endpoint's key only; unset it for a keyless local server. Settings come from the shell, not a `.env` file.
+Set `OPENAI_MODEL` and `OPENAI_BASE_URL` in `.env`. Tuce appends `/chat/completions`. The default base is `https://api.openai.com/v1`. Use the configured endpoint's `OPENAI_API_KEY` only; leave it empty for a keyless local server. Set `OPENAI_RESPONSE_FORMAT=prompt` for servers without structured outputs.
 
 This path sends layout-preserving page text so text-only models can read it. Strict JSON schema is the default. For servers without structured outputs, add `--response-format prompt` to send the schema as instructions instead. Both modes validate returned JSON locally. There is no automatic retry on a different provider.
 
