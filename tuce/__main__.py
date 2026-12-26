@@ -53,9 +53,19 @@ def cmd_extract(args) -> int:
         print(f"replaying {args.replay} (cached model output, no network)")
     else:
         source = sources[args.source] if args.source else next(s for s in sources.values() if s.language == "vi")
+        selection = None
         if not args.pages:
-            print("--pages is required unless --replay is given", file=sys.stderr)
-            return 2
+            from .selection import discover
+            try:
+                selection = discover(source, json.loads((args.case / "question.json").read_text(encoding="utf-8")),
+                                     DEFAULT_CACHE)
+            except (SourceError, OSError) as exc:
+                print(f"selection failed: {exc}", file=sys.stderr)
+                return 1
+            for page, why in selection.items():
+                print(f"p. {page}: {why}", file=sys.stderr)
+            if args.select_only:
+                return 0
         env_file = REPO_ROOT / ".env"
         if env_file.is_file():
             try:
@@ -68,7 +78,7 @@ def cmd_extract(args) -> int:
         if provider == "claude":
             provider = "anthropic"
         try:
-            pages = parse_pages(args.pages)
+            pages = list(selection) if selection else parse_pages(args.pages)
             if provider == "openai":
                 from . import openai_compat
 
@@ -104,6 +114,8 @@ def cmd_extract(args) -> int:
             print(f"extraction failed: {exc}", file=sys.stderr)
             return 1
         run = run_record(source, pages, request, result, provider)
+        if selection:
+            run["page_selection"] = selection
         stamp = dt.datetime.now().strftime("%Y%m%dT%H%M%S%f")
         run_path = out_dir / "runs" / f"run-{stamp}.json"
         run_path.parent.mkdir(parents=True, exist_ok=True)
@@ -155,9 +167,11 @@ def main(argv: list[str] | None = None) -> int:
     e.add_argument("--response-format", choices=("json_schema", "prompt"),
                    help="OpenAI-compatible output: strict json_schema (default) or schema in prompt")
     e.add_argument("--case", type=Path, default=DEFAULT_CASE)
-    e.add_argument("--pages", help="printed pages, e.g. 1,4-5,133-135")
+    mode = e.add_mutually_exclusive_group()
+    mode.add_argument("--pages", help="override automatic selection, e.g. 1,4-5,133-135")
+    mode.add_argument("--select-only", action="store_true", help="show candidate pages without a model request")
     e.add_argument("--source", help="source id (default: the case's Vietnamese document)")
-    e.add_argument("--replay", type=Path, help="re-ingest a saved run instead of calling the API")
+    mode.add_argument("--replay", type=Path, help="re-ingest a saved run instead of calling the API")
     args = p.parse_args(argv)
     if args.cmd == "extract":
         return cmd_extract(args)
