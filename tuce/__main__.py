@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -35,7 +36,7 @@ def parse_pages(spec: str) -> list[int]:
 def cmd_extract(args) -> int:
     import datetime as dt
 
-    from .extract import ExtractionError, build_request, call_model, run_record
+    from .extract import MODEL, ExtractionError, build_request, call_model, run_record
     from .extract_eval import render as render_score, score
     from .ingest import ingest, product_key
     from .sources import DEFAULT_CACHE
@@ -55,25 +56,45 @@ def cmd_extract(args) -> int:
         if not args.pages:
             print("--pages is required unless --replay is given", file=sys.stderr)
             return 2
+        provider = args.provider or os.getenv("TUCE_PROVIDER", "anthropic")
+        if provider == "claude":
+            provider = "anthropic"
         try:
-            import anthropic
-        except ImportError:
-            print("extraction needs the Anthropic SDK: uv venv && uv pip install -r requirements-extract.txt, "
-                  "then run with .venv/bin/python", file=sys.stderr)
-            return 2
-        pages = parse_pages(args.pages)
-        request = build_request(source, pages, DEFAULT_CACHE)
-        print(f"extracting printed pages {pages} of {source.id} with {request['model']} ...", file=sys.stderr)
-        try:
-            result = call_model(anthropic.Anthropic(), request)
-        except ExtractionError as exc:
+            pages = parse_pages(args.pages)
+            if provider == "openai":
+                from . import openai_compat
+
+                model = args.model or os.getenv("OPENAI_MODEL")
+                base = args.base_url or os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1")
+                request = openai_compat.build_request(source, pages, DEFAULT_CACHE, model,
+                                                      args.response_format or "json_schema")
+                print(f"extracting printed pages {pages} of {source.id} with {model} ...", file=sys.stderr)
+                result = openai_compat.call_model(request, base)
+            elif provider == "anthropic":
+                if args.base_url or args.response_format:
+                    raise ExtractionError("--base-url and --response-format require --provider openai")
+                try:
+                    import anthropic
+                except ImportError as exc:
+                    raise ExtractionError("install requirements-extract.txt for Claude") from exc
+                model = args.model or os.getenv("ANTHROPIC_MODEL") or MODEL
+                request = build_request(source, pages, DEFAULT_CACHE, model)
+                print(f"extracting printed pages {pages} of {source.id} with {model} ...", file=sys.stderr)
+                try:
+                    result = call_model(anthropic.Anthropic(), request)
+                except anthropic.APIError as exc:
+                    raise ExtractionError(f"model request failed ({type(exc).__name__})") from exc
+                except TypeError as exc:
+                    if "Could not resolve authentication method" not in str(exc):
+                        raise
+                    raise ExtractionError("configure ANTHROPIC_API_KEY or select --provider openai") from exc
+            else:
+                raise ExtractionError("TUCE_PROVIDER must be anthropic, claude or openai")
+        except (ExtractionError, SourceError, ValueError) as exc:
             print(f"extraction failed: {exc}", file=sys.stderr)
             return 1
-        except anthropic.APIError as exc:
-            print(f"API error: {exc}", file=sys.stderr)
-            return 1
-        run = run_record(source, pages, request, result)
-        stamp = dt.datetime.now().strftime("%Y%m%dT%H%M%S")
+        run = run_record(source, pages, request, result, provider)
+        stamp = dt.datetime.now().strftime("%Y%m%dT%H%M%S%f")
         run_path = out_dir / "runs" / f"run-{stamp}.json"
         run_path.parent.mkdir(parents=True, exist_ok=True)
         run_path.write_text(json.dumps(run, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -116,7 +137,13 @@ def main(argv: list[str] | None = None) -> int:
                    help="replay with a table withheld, e.g. 'Bảng 1.1'")
     r.add_argument("--without-building", action="append", default=[])
     r.add_argument("--out", type=Path, help="write Markdown here (default: reports/<case>.md)")
-    e = sub.add_parser("extract", help="read permit pages with Claude into facts, then score them")
+    e = sub.add_parser("extract", help="extract permit facts with a model, then score them")
+    e.add_argument("--provider", choices=("anthropic", "claude", "openai"),
+                   help="overrides TUCE_PROVIDER (default: anthropic)")
+    e.add_argument("--model", help="override ANTHROPIC_MODEL or OPENAI_MODEL")
+    e.add_argument("--base-url", help="OpenAI-compatible API root including /v1 (OPENAI_BASE_URL)")
+    e.add_argument("--response-format", choices=("json_schema", "prompt"),
+                   help="OpenAI-compatible output: strict json_schema (default) or schema in prompt")
     e.add_argument("--case", type=Path, default=DEFAULT_CASE)
     e.add_argument("--pages", help="printed pages, e.g. 1,4-5,133-135")
     e.add_argument("--source", help="source id (default: the case's Vietnamese document)")
