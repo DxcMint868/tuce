@@ -33,12 +33,37 @@ python3 -m tuce report --product audio_accessories_housings --out reports/access
 python3 -m tuce report --measure shipments --out reports/shipments.md
 ```
 
-Automated extraction with Claude (needs the SDK and API credentials):
+## Choose an extraction provider
+
+Create a Python 3.11+ virtual environment once (`python3 -m venv .venv`). Run `python3 -m tuce fetch` first. Install only the dependency file for the provider you use.
+
+**OpenAI-compatible Chat Completions** (no Anthropic account needed):
 
 ```sh
-uv venv && uv pip install -r requirements-extract.txt
+.venv/bin/python -m pip install -r requirements-openai.txt
+export TUCE_PROVIDER=openai
+export OPENAI_BASE_URL=http://127.0.0.1:8000/v1
+export OPENAI_MODEL=your-served-model-id
+.venv/bin/python -m tuce extract --pages 1,4-5,133-135
+```
+
+Replace the example URL and model with your server's settings. Tuce appends `/chat/completions`. The default base is `https://api.openai.com/v1`. If `OPENAI_API_KEY` is set, Tuce sends it to the configured endpoint as a bearer token. Use that endpoint's key only; unset it for a keyless local server. Settings come from the shell, not a `.env` file.
+
+This path sends layout-preserving page text so text-only models can read it. Strict JSON schema is the default. For servers without structured outputs, add `--response-format prompt` to send the schema as instructions instead. Both modes validate returned JSON locally. There is no automatic retry on a different provider.
+
+**Claude** (default):
+
+```sh
+.venv/bin/python -m pip install -r requirements-extract.txt
 ant auth login        # or set ANTHROPIC_API_KEY
-.venv/bin/python -m tuce extract --pages 1,4-5,133-135     # call Claude, save the run, score it
+.venv/bin/python -m tuce extract --provider claude --pages 1,4-5,133-135
+```
+
+Claude receives both the PDF pages and text. `--provider`, `--model` and `--base-url` override `TUCE_PROVIDER`, the selected model variable (`ANTHROPIC_MODEL` or `OPENAI_MODEL`) and `OPENAI_BASE_URL`, respectively. `--base-url` is only for compatible endpoints.
+
+**Replay and report** (either provider):
+
+```sh
 python3 -m tuce extract --replay .cache/extracted/luxshare-nghean-2/runs/run-<stamp>.json   # offline
 python3 -m tuce report --case .cache/extracted/luxshare-nghean-2/case
 ```
@@ -53,7 +78,7 @@ python3 -m tuce report --case .cache/extracted/luxshare-nghean-2/case
 python3 -m unittest discover -s tests -t . -v
 ```
 
-The citation tests skip, with a message, if the PDFs have not been fetched.
+Use `.venv/bin/python` for the compatible server tests. They use a local HTTP stub with synthetic answers and skip without `requirements-openai.txt`. PDF tests need the cached files and Poppler.
 
 ## Layout
 

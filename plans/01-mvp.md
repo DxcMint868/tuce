@@ -4,7 +4,7 @@
 
 - [ ] Confirm the analyst's question and check the source documents by hand. *Documents checked by hand 2026-12-24 (see Status below); the question has not yet been confirmed with an analyst.*
 - [x] Reproduce the two-building comparison from a fixed document set. *Verified 2026-12-24: `python3 -m tuce verify` finds 29/29 citation anchors on their cited pages; the report gives 30 → 30 lines and 12,000,000 → 12,000,000 units/year; withholding Table 1.1 gives “unverified”.*
-- [ ] Let the agent select and retrieve evidence for a new question. *In progress (2026-12-24): `tuce extract` has Claude read given pages into facts that code validates and scores against the reviewed corpus. Verified only with a synthetic response and a fake client (35 tests); not yet run against the live model. Page selection and filing search are still manual.*
+- [ ] Let the agent select and retrieve evidence for a new question. *In progress: `tuce extract` accepts Claude or an OpenAI-compatible endpoint. Tested with a fake Claude client and local HTTP server using synthetic responses. Live accuracy remains unmeasured. Page selection and filing search are still manual.*
 - [ ] Deliver a reviewable report and replay the investigation locally. *Partly done: the Markdown report renders offline from the fixed corpus, and missing-evidence replays work (`--without-table`, `--without-building`). Not done: tool-action logs and replay of an agent's own search.*
 
 ## The question
