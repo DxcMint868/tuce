@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" data-type="software">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
+<title>Tuce / Capacity research</title>
+<link rel="stylesheet" href="/app.css">
+<script src="/app.js" defer></script>
+<body>
+<header>
+  <strong><svg viewBox="0 0 30 30" width="30" height="30" aria-hidden="true"><path fill="#fb6938" d="M0 3h30l-4 7H4zm5 10h20l-4 7H9zm5 10h10l-5 7z"/></svg>Tuce</strong>
+  <span>Capacity research</span>
+  <button id="new">+ New investigation</button>
+</header>
+<div class="shell">
+  <aside>
+    <h2>Investigations</h2>
+    <input type="search" id="filter" placeholder="Find a company" aria-label="Filter investigations">
+    <nav aria-label="Saved investigations"></nav>
+  </aside>
+  <main>
+    <section id="start" hidden>
+      <h1>Check a factory’s capacity</h1>
+      <p>Search environmental filings in Nghệ An, Vietnam. Use the operator’s name and the product it makes.</p>
+      <form>
+        <label>Company<input name="company" placeholder="Goertek" required minlength="2" maxlength="100"></label>
+        <label>Product<input name="product" placeholder="Microphones" required minlength="2" maxlength="100"></label>
+        <p>Up to four filings, one model request per matching PDF. API usage may be billed.</p>
+        <button type="submit">Run investigation →</button>
+      </form>
+    </section>
+    <p role="alert" hidden></p>
+    <section id="result" aria-live="polite"></section>
+  </main>
+</div>
+</body>
+</html>
