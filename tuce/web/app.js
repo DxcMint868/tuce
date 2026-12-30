@@ -1,181 +1,352 @@
-"use strict";
+import {el, icon, link, proof, request} from "./evidence.js";
+import {names, pageRef, place, switchLanguage, t, translate} from "./language.js";
+
 const $ = selector => document.querySelector(selector);
 const api = "/api/investigations";
-let cases = [], active, timer, version = 0;
-const fmt = new Intl.NumberFormat("en-US");
-function node(tag, text, cls) {
-  const el = document.createElement(tag);
-  if (text != null) el.textContent = text;
-  if (cls) el.className = cls;
-  return el;
-}
-function link(label, url) {
-  const a = node("a", label + " ↗");
-  if (url && new URL(url).protocol === "https:") a.href = url;
-  a.target = "_blank";
-  a.rel = "noopener noreferrer";
-  return a;
-}
-function error(message) {
+const form = $("form"), drawer = $("#drawer"), target = $("#result");
+const units = {"sản phẩm":"units", "đôi":"pairs", "lít":"litres", "tấn":"tonnes", "chiếc":"items"};
+const date = (value,short=false) => new Date(value).toLocaleDateString(t("en-GB","zh-CN","zh-HK"),
+  {day:"numeric",month:"short",year:short ? undefined : "numeric",timeZone:"UTC"});
+const number = value => value.toLocaleString("en-US");
+let cases = [], active, version = 0, timer, currentJob;
+const selected = new Map();
+const activeViews = new Map();
+const verdictIcons = {"Increase":"up", "Decrease":"down", "Unchanged":"flat", "Needs review":"review"};
+
+function error(message = "") {
   const box = $('[role="alert"]');
   box.textContent = message;
   box.hidden = !message;
 }
-async function request(path, options) {
-  const response = await fetch(path, options);
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.error || "Cannot open this investigation.");
-  return data;
-}
-function historyList() {
+
+function listCases() {
   const nav = $("nav");
-  nav.replaceChildren();
   const filter = $("#filter").value.trim().toLowerCase();
+  nav.replaceChildren();
   for (const job of cases) {
-    if (!`${job.company} ${job.product}`.toLowerCase().includes(filter)) continue;
-    const button = node("button", job.company);
-    button.setAttribute("aria-current", String(active === job.id));
-    const date = job.retrieved ? new Date(job.retrieved).toLocaleDateString("en-GB", {day:"numeric",month:"short"}) : "Running";
-    button.append(node("small", `${job.product} · ${date}`));
-    button.onclick = () => openCase(job.id);
-    nav.append(button);
+    const display = names(job);
+    if (![job.company, job.product, job.zh?.product, job.zh?.hant?.product, ...(job.zh?.keywords || [])].join(" ").toLowerCase().includes(filter)) continue;
+    const item = el("button");
+    if (job.id === active) item.setAttribute("aria-current", "page");
+    const head = el("span", null, "between");
+    const stamp = el("small", job.retrieved ? date(job.retrieved,true) : t("Running","调查中"));
+    if (job.retrieved) stamp.title = date(job.retrieved);
+    head.append(el("strong",display.company),stamp);
+    const sub = el("span",null,"between");
+    sub.append(el("span",display.product));
+    if (job.verdict) {
+      const verdict = el("small",translate(job.verdict),job.verdict === "Needs review" ? "review" : "");
+      verdict.prepend(icon(verdictIcons[job.verdict] || "file"));
+      sub.append(verdict);
+    }
+    item.append(head, sub);
+    item.onclick = () => navigate(job.id);
+    nav.append(item);
   }
-  if (!nav.children.length) nav.append(node("p", filter ? "No matching investigations." : "No investigations yet."));
+  if (!nav.children.length) nav.append(el("p", filter ? t("No investigations match this search.","未找到匹配的调查记录。") : t("No saved investigations yet.","暂无调查记录。")));
 }
-function proof(doc, record) {
-  const panel = node("section", null, "proof");
-  const header = node("div", null, "toolbar");
-  header.append(node("h3", "Source evidence"), link(`PDF p. ${record.page}`, record.url));
-  const quote = node("blockquote", record.quote.replace(/\s+/g, " "));
-  quote.lang = "vi";
-  const details = node("details");
-  const page = node("pre");
-  page.lang = "vi";
-  const text = doc.pages[record.page].normalize().replace(/\s+/g, " ");
-  const pos = text.indexOf(quote.textContent.normalize());
-  if (pos < 0) page.textContent = text;
-  else page.append(text.slice(0,pos), node("mark", quote.textContent), text.slice(pos+quote.textContent.length));
-  details.append(node("summary","Read surrounding text"), page);
-  details.ontoggle = () => {
-    const mark = page.querySelector("mark");
-    if (details.open && mark) page.scrollTop = mark.offsetTop - page.offsetTop - 75;
+
+function filing(doc, index, count) {
+  const a = doc.analysis, b = {...doc.brief,...t({},doc.zh,doc.hant)};
+  const article = el("article");
+  const sheet = el("div", null, "sheet");
+  const viewer = el("div", null, "viewer");
+  const source = el("div", null, "source");
+  if (count > 1) source.append(el("strong",t(`Filing ${index+1} of ${count}`,`文件 ${index+1}/${count}`)));
+  source.append(el("span",b.origin || doc.origin),link(t("Open filing","查看原文件"),doc.url));
+  if (doc.notice) source.append(link(t("Publisher notice","查看公告"),doc.notice));
+  sheet.append(source);
+  if (b.resolution && !a.resolution) {
+    sheet.append(el("small",t(`Saved verdict: ${a.verdict}. Rechecked against the saved filing.`,`原结论：${translate(a.verdict)}。已根据保存的文件重新核对。`,`原結論：${translate(a.verdict)}。已根據儲存的文件重新核對。`), "review"));
+  }
+  const title = el("h2", b.title);
+  title.prepend(icon(b.resolution ? "file" : verdictIcons[a.verdict] || "file"));
+  if (b.percent) title.append(el("span", b.percent));
+  sheet.append(title, el("p",b.summary));
+  if (b.resolution) {
+    const note = el("details");
+    const quote = el("blockquote",b.resolution.quote);
+    quote.lang = "vi";
+    note.append(el("summary",`${t("Scope note","范围说明")} · ${pageRef(b.resolution.page)}`),quote,
+      link(t("Open cited page","打开引用页"),b.resolution.url));
+    sheet.append(note);
+  }
+  const rows = el("div", null, "rows");
+  const annual = r => t(`${units[r.basis]}/year`,`${translate(r.basis)}/年`);
+  const unit = new Set(a.records.map(annual));
+  const comparable = a.delta != null && unit.size === 1 && a.records.length === 2;
+  const maximum = comparable ? Math.max(...a.records.map(r => r.annual)) : 0;
+  if (a.records.length) {
+    const caption = el("div",null,"between");
+    caption.append(el("h3",t("Annual capacity","年产能")), el("small",unit.size === 1 ? [...unit][0] : t("By unit","按单位列示")));
+    sheet.append(caption,rows);
+  }
+  const tabs = el("div",null,"views");
+  const content = el("div");
+  const figures = doc.figures || [];
+  const labels = [t("Evidence","证据","證據"), ...figures.map(f => f.kind === "map"
+    ? t("Site map","厂区地图","廠區地圖") : t("Production flow","生产流程","生產流程"))];
+  if (figures.length) {
+    labels.forEach((label,i) => {
+      const tab = el("button",label);
+      tab.onclick = () => display(i);
+      tabs.append(tab);
+    });
+    viewer.append(tabs);
+  }
+  viewer.append(content);
+  function display(view) {
+    activeViews.set(index,view);
+    Array.from(tabs.children).forEach((button,i) => button.setAttribute("aria-pressed",String(i === view)));
+    const i = selected.get(index);
+    if (view) {
+      const f = figures[view-1];
+      const record = {...f,quote:f.caption,url:`${doc.url}#page=${f.page}`};
+      content.replaceChildren(proof(doc,record,`${api}/${active}/figures/${index}/${view-1}`,labels[view]));
+    } else if (a.records.length) {
+      content.replaceChildren(proof(doc, a.records[i], `${api}/${active}/evidence/${index}/${i}`));
+    } else {
+      content.replaceChildren(el("h3",t("Pages examined","已查阅页面")));
+      for (const page of Object.keys(doc.pages)) content.append(link(`PDF ${pageRef(page)}`,`${doc.url}#page=${page}`));
+    }
+  }
+  function select(i, reveal) {
+    selected.set(index,i);
+    Array.from(rows.children).forEach((button,j) => button.setAttribute("aria-pressed", String(i === j)));
+    display(reveal ? 0 : activeViews.get(index) || 0);
+    if (reveal && matchMedia("(max-width: 959px)").matches) viewer.scrollIntoView({block:"start"});
+  }
+  for (const [i,r] of a.records.entries()) {
+    const button = el("button",null,"record");
+    const row = el("span",null,"numbers");
+    const amount = number(r.annual) + (unit.size > 1 ? ` ${annual(r)}` : "");
+    row.append(el("span",translate(r.stage)), el("span",pageRef(r.page)), el("strong",amount));
+    button.append(row);
+    if (maximum) {
+      const bar = el("progress");
+      bar.setAttribute("aria-hidden","true");
+      bar.max = maximum;
+      bar.value = r.annual;
+      button.append(bar);
+    }
+    button.append(el("small",b.labels?.[i] || r.label));
+    button.onclick = () => select(i, true);
+    rows.append(button);
+  }
+  select(selected.get(index) ?? b.focus ?? 0, false);
+  const ask = el("div",null,"ask");
+  const followup = el("h3",t("What to verify next","下一步核查事项"));
+  followup.prepend(icon("note"));
+  ask.append(followup, el("p",b.ask));
+  if (!b.resolution) ask.append(el("p",t("Capacity figures do not establish actual output.","产能数据不能证明实际产量。")));
+  sheet.append(ask);
+  const details = el("details",null,"document");
+  const pages = Object.keys(doc.pages).join(", ");
+  details.append(el("summary",t("Filing details","文件详情")),el("p",doc.title),
+    el("p",t(`Pages examined: ${pages}. ${a.records.length} citations matched, ${a.rejected} excluded.`,
+      `已查阅第 ${pages} 页。核实 ${a.records.length} 处引文，排除 ${a.rejected} 处。`,
+      `已查閱第 ${pages} 頁。核實 ${a.records.length} 處引文，排除 ${a.rejected} 處。`)),
+    el("small",`SHA-256: ${doc.digest}`));
+  article.append(sheet,viewer,details);
+  return article;
+}
+
+function actions(job) {
+  const buttons = el("div",null,"actions");
+  const copy = el("button", null,"primary");
+  const note = t(job.note,job.note_zh,job.note_hant);
+  const label = el("span",t("Copy findings","复制调查结果"));
+  copy.setAttribute("aria-label",label.textContent);
+  copy.append(icon("copy"),label);
+  let reset;
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(note);
+      copy.replaceChildren(icon("check"),t("Copied","已复制"));
+      clearTimeout(reset);
+      reset = setTimeout(() => copy.replaceChildren(icon("copy"),label),1800);
+    } catch {
+      $("#note").value = note;
+      $("#manual").showModal();
+      $("#note").select();
+    }
   };
-  panel.append(header, quote, node("small", `${record.value} ${record.unit} · ${record.label}`), details);
-  return panel;
+  const print = el("button",null);
+  print.append(icon("print"),el("span",t("Print report","打印报告")));
+  print.setAttribute("aria-label",t("Print report","打印报告"));
+  print.onclick = () => window.print();
+  buttons.append(print,copy);
+  return buttons;
 }
-function filing(doc, index) {
-  const result = doc.analysis;
-  const section = node("article");
-  const bar = node("div",null,"toolbar");
-  bar.append(node("h2",`Filing ${index + 1} · Annual capacity`),
-    node("span",result.verdict, result.delta == null ? "tag review" : "tag"));
-  const grid = node("div",null,"grid"), values = node("div");
-  const panel = node("div");
-  grid.append(values,panel);
-  const units = {"sản phẩm":"units", "đôi":"pairs", "lít":"litres", "tấn":"tonnes", "chiếc":"items"};
-  for (const r of result.records) {
-    const button = node("button",null,"row");
-    const label = node("span",r.stage);
-    label.append(node("small",r.label));
-    const amount = node("b",fmt.format(r.annual));
-    amount.append(node("small",`${units[r.basis] || r.basis}/year · p. ${r.page}`));
-    button.append(label,amount);
-    button.onclick = () => {
-      for (const b of values.children) b.setAttribute("aria-pressed", String(b === button));
-      panel.replaceChildren(proof(doc, r));
-    };
-    values.append(button);
-  }
-  values.firstElementChild?.click();
-  const refs = node("div",null,"toolbar");
-  refs.append(node("small",doc.origin),link("Open filing",doc.url));
-  if (doc.notice) refs.append(link("Publisher notice",doc.notice));
-  const note = node("div",null,"note");
-  note.append(node("h3","What to ask next"),node("p",result.followup));
-  const info = node("details");
-  info.append(node("summary","Document details"),node("p",`PDF pages examined: ${Object.keys(doc.pages).join(", ")}`),
-    node("p",`${result.records.length} source matches · ${result.rejected} excluded`),
-    node("p",`SHA-256: ${doc.digest}`));
-  section.append(bar, node("p",result.finding,"finding"), grid, refs, note, info);
-  return section;
-}
+
 function show(job) {
-  const target = $("#result");
-  const title = node("div", null, "toolbar");
-  title.append(node("h1", job.company));
-  target.replaceChildren(title, node("p",`${job.product} · Nghệ An, Vietnam`,"meta"));
+  currentJob = job;
+  const head = el("div",null,"casehead");
+  const subject = el("div");
+  const meta = el("div",null,"meta");
+  const facts = [["product",names(job).product],["pin",place()]];
+  if (job.retrieved) facts.push(["date",`${t("Investigated","调查日期：")} ${date(job.retrieved)} UTC`]);
+  for (const [type,value] of facts) {
+    const field = el("span",value);
+    field.prepend(icon(type));
+    meta.append(field);
+  }
+  subject.append(el("h1",names(job).company),meta);
+  head.append(subject,$("#campus").content.cloneNode(true));
+  target.replaceChildren(head);
   if (job.state === "done") {
-    const print = node("button","Print report");
-    print.onclick = () => window.print();
-    title.append(print);
-    target.append(node("small",`Investigated ${new Date(job.retrieved).toLocaleString()}`));
-    job.documents.forEach((doc,i) => target.append(filing(doc,i)));
+    $("#tools").replaceChildren(actions(job));
+    job.documents.forEach((doc,i) => target.append(filing(doc,i,job.documents.length)));
+    target.append(el("pre",t(job.note,job.note_zh,job.note_hant),"print"));
   } else if (job.state === "running") {
-    target.append(node("div", null, "running"));
+    target.append(el("div",null,"running"));
   } else {
-    error(job.error);
-    const edit = node("button", "Edit search");
-    edit.onclick = () => start(job);
+    error(t(job.error,job.error_zh,job.error_hant));
+    const edit = el("button",t("Edit search","修改查询"));
+    edit.onclick = () => navigate("new",job);
     target.append(edit);
   }
-  const trace = node("details");
-  trace.open = job.state !== "done";
-  trace.append(node("summary","Investigation log"));
-  for (const message of job.events) trace.append(node("p",message));
-  target.append(trace);
+  const log = el("details",null,"activity");
+  log.open = job.state !== "done";
+  log.append(el("summary",job.state === "running" ? t("Live investigation","调查进度") :
+    t(`Investigation log · ${job.events.length} steps`,`调查日志 · ${job.events.length} 步`,`調查紀錄 · ${job.events.length} 步`)));
+  const list = el("ol");
+  t(job.events,job.events_zh,job.events_hant).forEach(event => list.append(el("li",event)));
+  log.append(list);
+  target.append(log);
 }
-function start(job = {}) {
-  clearTimeout(timer);
-  version++;
-  active = null;
-  error("");
-  $("#result").replaceChildren();
-  $("#start").hidden = false;
-  for (const field of ["company","product"]) $("form").elements[field].value = job[field] || "";
-  $("form").elements.company.focus();
-  historyList();
-}
-async function openCase(id) {
+
+function navigate(id, fields = {}, push = true) {
+  if (drawer.open) drawer.close();
   clearTimeout(timer);
   const current = ++version;
   active = id;
-  $("#start").hidden = true;
-  historyList();
-  error("");
-  $("#result").replaceChildren(node("div",null,"running"));
+  currentJob = null;
+  selected.clear();
+  activeViews.clear();
+  if (push && location.hash !== `#${id}`) history.pushState({id},"",`#${id}`);
+  error();
+  listCases();
+  $("#top").scrollTo(0,0);
+  $("#tools").replaceChildren();
+  $("#start").hidden = id !== "new";
+  $("#new").hidden = id === "new";
+  target.replaceChildren();
+  if (id === "new") {
+    for (const input of form.querySelectorAll("input")) {
+      input.value = fields[input.name] || "";
+      input.removeAttribute("aria-invalid");
+      input.nextElementSibling.textContent = "";
+    }
+    $("#company").focus();
+    return;
+  }
+  target.append(el("div",null,"skeleton"));
+  let count = -1;
   async function update() {
     try {
       const job = await request(`${api}/${id}`);
       if (current !== version) return;
-      show(job);
-      if (job.state === "running") timer = setTimeout(update, 1200);
-      else {
+      if (job.state !== "running" || count !== job.events.length) show(job);
+      count = job.events.length;
+      if (job.state === "running") timer = setTimeout(update,1200);
+      else if (cases.find(c => c.id === id)?.state === "running") {
         cases = await request(api);
-        historyList();
+        listCases();
       }
-    } catch(e) { if (current === version) error(e.message); }
+    } catch(e) {
+      if (current !== version) return;
+      const retry = el("button", t("Retry","重试"));
+      retry.onclick = () => navigate(id);
+      target.replaceChildren(retry);
+      error(e instanceof TypeError ? t("Could not reach the workspace. Reconnect and try again.","无法连接工作台，请恢复连接后重试。") : e.message);
+    }
   }
-  await update();
+  update();
 }
-$("#new").onclick = () => start();
-$("#filter").oninput = historyList;
-$("form").onsubmit = async event => {
+
+$("#language").onchange = event => {
+  const scroll = $("#top").scrollTop;
+  const open = Array.from(target.querySelectorAll("details"), d => d.open);
+  switchLanguage(event.target.value);
+  listCases();
+  if (currentJob) {
+    show(currentJob);
+    target.querySelectorAll("details").forEach((d,i) => d.open = open[i]);
+    $("#top").scrollTop = scroll;
+  }
+  for (const input of form.querySelectorAll('[aria-invalid="true"]')) fieldError(input,input.dataset.code);
+};
+$("#menu").onclick = () => {
+  drawer.append($("#cases"));
+  drawer.showModal();
+  $("#menu").setAttribute("aria-expanded","true");
+  $("#filter").focus();
+};
+$("#close").onclick = () => drawer.close();
+drawer.onclose = () => {
+  $(".workspace").prepend($("#cases"));
+  $("#menu").setAttribute("aria-expanded","false");
+};
+matchMedia("(min-width: 1160px)").onchange = () => drawer.close();
+$("#manual button").onclick = () => $("#manual").close();
+$("#new").onclick = () => navigate("new");
+$("#filter").oninput = listCases;
+$(".skip-link").onclick = event => {
   event.preventDefault();
+  $("#top").focus();
+};
+function fieldError(input,code) {
+  const company = input.name === "company";
+  input.setAttribute("aria-invalid","true");
+  input.dataset.code = code;
+  input.nextElementSibling.textContent = code === "unsupported_term"
+    ? company ? t("Unknown company alias. Use the operator’s English or Vietnamese name.","暂不支持此中文企业名称，请输入企业的英文或越南语名称。")
+              : t("Unknown product alias. Use the Vietnamese product name.","暂不支持此中文产品名称，请输入越南语产品名称。")
+    : t(`Enter a ${input.name} with at least two characters, including a letter or number.`,
+        `请输入${company ? "企业" : "产品"}名称，至少两个字符，且包含文字或数字。`,
+        `請輸入${company ? "企業" : "產品"}名稱，至少兩個字元，並包含文字或數字。`);
+}
+form.onsubmit = async event => {
+  event.preventDefault();
+  error();
+  const fields = {};
+  for (const input of form.querySelectorAll("input")) {
+    const value = fields[input.name] = input.value.trim();
+    input.removeAttribute("aria-invalid");
+    input.nextElementSibling.textContent = "";
+    if ((value.length < 2 && !(input.name==="product" && value==="水")) || !/[\p{Letter}\p{Number}]/u.test(value)) fieldError(input,"invalid");
+  }
+  const first = form.querySelector('[aria-invalid="true"]');
+  if (first) return first.focus();
+  const current = version;
   const submit = $("form button");
   submit.disabled = true;
-  error("");
   try {
-    const fields = Object.fromEntries(new FormData(event.currentTarget));
-    const job = await request(api,{method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(fields)});
+    const job = await request(api, {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(fields)});
+    const {id} = job;
+    cases.unshift({...job,state:"running"});
     $("#filter").value = "";
-    cases.unshift({...fields,id:job.id});
-    openCase(job.id);
-  } catch(e) { error(e.message); }
-  finally { submit.disabled = false; }
+    if (version === current) navigate(id);
+    else listCases();
+  } catch(e) {
+    if (version !== current) return;
+    if (e.code === "unsupported_term") {
+      fieldError(form.elements[e.field],e.code);
+      form.elements[e.field].focus();
+    } else error(e instanceof TypeError ? t("Could not reach the workspace. Try again.","无法连接工作台，请重试。") : e.message);
+  } finally { submit.disabled = false; }
 };
+function route() {
+  const id = location.hash.slice(1);
+  navigate(/^(new|[a-f0-9]{32})$/.test(id) ? id : cases[0]?.id || "new", {}, false);
+}
+window.onpopstate = route;
 request(api).then(data => {
   cases = data;
-  if (!version && cases.length) openCase(cases[0].id);
-  else if (!version) start();
-  else historyList();
-}).catch(e => { start(); error(e.message); });
+  if (!version) route();
+  else listCases();
+}).catch(() => {
+  if (!version) navigate("new",{},false);
+  error(t("Could not open saved investigations. Reload the workspace.","无法打开调查记录，请重新加载工作台。"));
+});
