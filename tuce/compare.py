@@ -238,7 +238,7 @@ def analyse(case: Case, q: Question) -> Analysis:
         if not actuals:
             label = q.measure.replace("_", " ")
             gaps.append(Gap(f"No {label} records are in evidence. Planned capacity is not an estimate of {label}.",
-                            f"The borrower's monthly {label} records for this product at this site, last 12 months."))
+                            f"The operator's monthly {label} records for this product at this site, last 12 months."))
 
     if site_unresolved:
         gaps.append(Gap(f"Site-wide line count unresolved: {site_unresolved}",

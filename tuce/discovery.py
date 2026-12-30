@@ -5,7 +5,6 @@ import hashlib
 import json
 import re
 import unicodedata
-from datetime import date
 from html.parser import HTMLParser
 from urllib.parse import quote, urlencode, urljoin, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -15,6 +14,10 @@ from .sources import DEFAULT_CACHE, REPO_ROOT, SourceError, sha256_of
 PORTAL = "https://nghean.gov.vn"
 LIST = PORTAL + "/DesktopModule/UIArticleInMenu/ArticleInMenuPagination.aspx/LoadArticle"
 HOSTS = {"nghean.gov.vn", "www.nghean.gov.vn", "datafiles.nghean.gov.vn"}
+
+
+class NoMatchingPermit(SourceError):
+    """The index was reachable but no candidate documents matched."""
 
 
 def words(text):
@@ -73,7 +76,7 @@ def listings():
     return notices
 
 
-def search(company, log, catalog=None):
+def search(company, log, catalog=None, *, related=None, exclude=()):
     """Combine public index results with previously identified filings, never answers."""
     terms = set(words(company))
     if not terms:
@@ -82,24 +85,38 @@ def search(company, log, catalog=None):
     if catalog is None:
         catalog = json.loads((REPO_ROOT / "tuce" / "filings.json").read_text())
     for record in catalog:
-        if terms <= set(words(record["title"])):
+        if record["url"] not in exclude and terms <= set(words(record["title"])):
             candidates[record["url"]] = dict(record, origin="Indexed filing")
     try:
         notices = listings()
         log(f"Searched {len(notices)} Nghệ An permit notices")
-        matches = [u for u in notices if terms <= set(words(u.split("/")[-1]))]
+        matches = [u for u in notices if u not in exclude and terms <= set(words(u.split("/")[-1]))]
+        if related:
+            product = set(words(related))
+            # Broaden only candidate discovery. The document still has to
+            # contain both the original company and product on a relevant page.
+            other = [u for u in notices if u not in exclude and u not in matches
+                     and product and product <= set(words(u.split("/")[-1]))]
+            matches.extend(other)
+            log(f"Found {len(matches)} additional notices by operator or product")
         for notice in matches[:4]:
-            for link in Links(download(notice)).urls:
+            try:
+                links = Links(download(notice)).urls
+            except (OSError, SourceError):
+                log("A permit notice was unavailable; continuing with the next candidate")
+                continue
+            for link in links:
                 if urlsplit(link).path.lower().endswith(".pdf"):
                     url = quote(link, safe=":/%?=&-._~")
-                    candidates.setdefault(url, dict(url=url, notice=notice, origin="Live archive",
-                                                   title=notice.split("/")[-1].replace("-", " ")))
+                    if url not in exclude:
+                        candidates.setdefault(url, dict(url=url, notice=notice, origin="Live archive",
+                                                       title=notice.split("/")[-1].replace("-", " ")))
     except (OSError, SourceError) as exc:
         log(f"Provincial search incomplete ({type(exc).__name__})")
         if not candidates:
             raise SourceError("Provincial search unavailable. Try again later.") from exc
-    if not candidates:
-        raise SourceError("No matching permit found. Try a shorter operator name in Nghệ An.")
+    if not candidates and not related:
+        raise NoMatchingPermit("No matching permit found. Try a shorter operator name in Nghệ An.")
     log(f"Found {len(candidates)} candidate PDF(s)")
     return list(candidates.values())
 
