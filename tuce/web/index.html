@@ -1,38 +1,168 @@
 <!doctype html>
 <html lang="en" data-type="software">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="page-type" content="software">
-<meta name="site-kind" content="software">
-<title>Tuce / Capacity research</title>
-<link rel="stylesheet" href="/app.css">
-<script src="/app.js" defer></script>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <title data-en="Tuce: Factory capacity research in Vietnam">Tuce · 越南工厂产能调查</title>
+  <meta name="description" content="根据越南义安省公开的环境许可文件，核对工厂年产能。">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/tuce.svg">
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" type="module"></script>
+</head>
 <body>
-<header>
-  <strong><svg viewBox="0 0 30 30" width="30" height="30" aria-hidden="true"><path fill="#fb6938" d="M0 3h30l-4 7H4zm5 10h20l-4 7H9zm5 10h10l-5 7z"/></svg>Tuce</strong>
-  <span>Capacity research</span>
-  <button id="new">+ New investigation</button>
-</header>
-<div class="shell">
-  <aside>
-    <h2>Investigations</h2>
-    <input type="search" id="filter" placeholder="Find a company" aria-label="Filter investigations">
-    <nav aria-label="Saved investigations"></nav>
-  </aside>
-  <main>
-    <section id="start" hidden>
-      <h1>Check a factory’s capacity</h1>
-      <p>Search environmental filings in Nghệ An, Vietnam. Use the operator’s name and the product it makes.</p>
-      <form>
-        <label>Company<input name="company" placeholder="Goertek" required minlength="2" maxlength="100"></label>
-        <label>Product<input name="product" placeholder="Microphones" required minlength="2" maxlength="100"></label>
-        <p>Up to four filings, one model request per matching PDF. API usage may be billed.</p>
-        <button type="submit">Run investigation →</button>
-      </form>
-    </section>
-    <p role="alert" hidden></p>
-    <section id="result" aria-live="polite"></section>
-  </main>
-</div>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 4h6"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M4 3h16v14l-5 4H4zM15 21v-5h5M8 8h8m-8 4h5"/></symbol>
+    <symbol id="i-archive" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+    <symbol id="i-product" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7Zm0 20V12l9-5M3 7l9 5m-5-8 9 5"/></symbol>
+    <symbol id="i-date" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4m8-4v4"/></symbol>
+    <symbol id="i-open" viewBox="0 0 24 24"><path d="M6 18 19 5M6 5h13v13"/></symbol>
+    <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6M10 7v6"/></symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+    <symbol id="i-flat" viewBox="0 0 24 24"><path d="M3 12h18m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="m2 18 7-8 4 4 9-10m-7 0h7v7"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m2 6 7 8 4-4 9 10m-7 0h7v-7"/></symbol>
+    <symbol id="i-review" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4v-.5"/></symbol>
+  </svg>
+  <header class="nav">
+    <a href="#top" class="skip-link" data-en="Skip to content">跳至正文</a>
+    <button id="menu" aria-controls="cases" aria-expanded="false" aria-label="打开调查列表" data-en-label="Open investigations">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM10 5v14"/></svg>
+    </button>
+    <div class="brand">
+      <svg viewBox="0 0 30 30" aria-hidden="true"><path fill="#a5e1ff" d="M0 2h30l-4 7H4z"/><path fill="#58acff" d="M5 12h20l-4 7H9z"/><path fill="#4682ff" d="M10 22h10l-5 7z"/></svg>
+      Tuce
+    </div>
+    <span class="category" data-en="Industrial intelligence">产业情报</span>
+    <div id="tools"></div>
+    <label class="language">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+      <select id="language" aria-label="Language">
+        <option lang="zh-Hant" value="zh-Hant">繁體中文</option>
+        <option lang="zh-CN" value="zh-CN">简体中文</option>
+        <option lang="en" value="en">English</option>
+      </select>
+    </label>
+  </header>
+  <div class="workspace">
+    <aside id="cases">
+      <button id="new" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg><span data-en="New investigation">新建调查</span></button>
+      <div class="between">
+        <label for="filter" data-en="Investigations">调查记录</label>
+        <button id="close" aria-label="关闭调查列表" data-en-label="Close investigations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
+      </div>
+      <div class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input type="search" id="filter" placeholder="搜索企业或产品" data-en-placeholder="Company or product" aria-label="搜索企业或产品" data-en-label="Search by company or product">
+      </div>
+      <nav aria-label="调查记录" data-en-label="Investigations"></nav>
+      <div class="coverage">
+        <svg aria-hidden="true"><use href="#i-archive"/></svg>
+        <div><span data-en="Permit archive">环境许可档案</span><small data-en="Nghệ An, Vietnam">越南义安省</small></div>
+      </div>
+    </aside>
+    <main id="top" tabindex="-1">
+          <div id="start" hidden>
+            <h1 data-en="Factory capacity in Nghệ An">义安省工厂产能调查</h1>
+            <p data-en="Compare the operator’s previous approval with the capacity requested in a Vietnamese environmental filing.">查阅越南环境许可文件，对比企业原获批的年产能与本次申请的年产能。</p>
+            <form novalidate>
+              <div>
+                <label for="company" data-en="Company">企业名称</label>
+                <input id="company" name="company" placeholder="歌尔或 Goertek" data-en-placeholder="Goertek" required maxlength="100" aria-describedby="company-error">
+                <small id="company-error"></small>
+              </div>
+              <div>
+                <label for="product" data-en="Product">产品名称</label>
+                <input id="product" name="product" placeholder="麦克风" data-en-placeholder="Microphones" required maxlength="100" aria-describedby="product-error">
+                <small id="product-error"></small>
+              </div>
+              <p data-en="Try the operator’s short name and the Vietnamese product name if a search returns no results.">支持部分中文名称。若未找到文件，请尝试企业英文简称和越南语产品名称。</p>
+              <div>
+                <button type="submit" class="primary" data-en="Run investigation">开始调查</button>
+                <p data-en="Up to 4 billable model requests, including follow-ups.">每次调查最多调用模型 4 次（含补充查询），可能产生费用。</p>
+              </div>
+            </form>
+          </div>
+          <div role="alert" hidden></div>
+          <div id="result" aria-live="polite"></div>
+    </main>
+  </div>
+  <template id="campus">
+    <svg class="campus" aria-hidden="true" viewBox="0 0 860 180" preserveAspectRatio="xMaxYMid slice">
+      <defs>
+        <pattern id="sites" width="104" height="34" patternUnits="userSpaceOnUse">
+          <path d="M0 0 104 34M0 34 104 0" fill="none" stroke="#6b9ee7" stroke-width=".65"/>
+        </pattern>
+        <pattern id="glass" width="10" height="12" patternUnits="userSpaceOnUse">
+          <rect width="10" height="12" fill="#7ab0fc"/>
+          <path d="M.5 0v12M4 0v12M7 0v12M0 12h10" stroke="#eaf5ff" stroke-width=".85"/>
+          <path d="M0 9h10" stroke="#377cef" stroke-width="2"/>
+        </pattern>
+        <pattern id="roof" width="9" height="7" patternUnits="userSpaceOnUse">
+          <rect width="9" height="7" fill="#ecf7ff"/>
+          <path d="M0 1h9M0 4h9" stroke="#a8cdf9" stroke-width=".85"/>
+        </pattern>
+        <g id="hall" stroke="#6da1ec" stroke-width=".85">
+          <path d="M0 0 82-27 244 26 162 53Z" fill="#f7fbff"/>
+          <path d="M0 0v46l162 53V53Z" fill="#b6d7ff"/>
+          <path d="M162 53 244 26v46l-82 27Z" fill="#629aef"/>
+          <g transform="skewY(18)">
+            <path d="M2 5h158v38H2z" fill="url(#glass)"/>
+            <path d="M0 17h162M0 29h162" stroke="white" stroke-width="2.5"/>
+          </g>
+          <g transform="translate(162 53) skewY(-18)" fill="#2e71df" stroke="#c2e2ff">
+            <path d="M4 12h74v5H4zM4 24h74v5H4zM4 36h74v5H4z"/>
+            <path d="M18 2v44M34 2v44M50 2v44M66 2v44"/>
+          </g>
+          <g transform="matrix(1 .327 -1 .327 82 -25)">
+            <path d="M3 3h154v73H3z" fill="url(#roof)"/>
+            <path d="M10 16h138v7H10zM10 38h138v7H10zM10 60h138v7H10z" fill="#c0dfff"/>
+          </g>
+        </g>
+        <g id="tower" stroke="#5694ed">
+          <path d="M0 0v80l34 11V11z" fill="#c6e2ff"/>
+          <path d="M34 11v80l26-9V2z" fill="#73acf5"/>
+          <path d="M0 0 26-9 60 2 34 11Z" fill="#fff"/>
+          <path d="M5 6v70l24 8V14z" fill="url(#glass)"/>
+          <path d="M40 13v71m5-73v71m5-73v71m5-73v71" stroke="#e7f6ff" stroke-width="2"/>
+        </g>
+      </defs>
+      <path d="M0 0h860v180H0z" fill="url(#sites)" opacity=".36"/>
+      <g opacity=".54">
+        <use href="#hall" transform="translate(165 68) scale(.64)"/>
+        <use href="#hall" transform="translate(312 46) scale(.48)"/>
+        <use href="#tower" transform="translate(457 30) scale(.64)"/>
+        <use href="#hall" transform="translate(681 14) scale(.93)"/>
+      </g>
+      <path d="m80 173 350-114 389 127M290 215 859 29" stroke="#f6fbff" fill="none" stroke-width="8"/>
+      <g opacity=".9">
+        <use href="#hall" transform="translate(317 97) scale(.82)"/>
+        <use href="#hall" transform="translate(502 55) scale(.89)"/>
+        <use href="#tower" transform="translate(720 62)"/>
+        <use href="#tower" transform="translate(771 30) scale(1.26)"/>
+        <use href="#hall" transform="translate(567 137) scale(1.1)"/>
+      </g>
+      <g fill="none" stroke="#398aff">
+        <path d="M100 153 366 66l211 69 158-52 148 48" stroke-dasharray="4 4"/>
+        <path d="M366 66V29m369 54V45M577 135V99"/>
+        <g fill="#1969ee" stroke="white" stroke-width="2">
+          <circle cx="366" cy="29" r="4.5"/><circle cx="735" cy="45" r="4.5"/><circle cx="577" cy="99" r="4.5"/>
+        </g>
+      </g>
+    </svg>
+  </template>
+  <dialog id="drawer" aria-label="调查记录" data-en-label="Investigations"></dialog>
+  <dialog id="manual" aria-label="复制调查结果" data-en-label="Copy findings">
+    <label for="note" data-en="Select and copy the findings">选中并复制调查结果</label>
+    <textarea id="note" readonly></textarea>
+    <button data-en="Close findings">关闭调查结果</button>
+  </dialog>
 </body>
 </html>
