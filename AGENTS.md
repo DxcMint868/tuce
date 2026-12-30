@@ -1,10 +1,10 @@
 # Tuce contributor guide
 
-Start with [the cofounder brief](Tuce.md). Tuce helps a credit analyst check one claim about an overseas factory before asking a borrower for supporting records. The analyst makes the lending decision.
+Start with [the cofounder brief](Tuce.md). Tuce helps investment, procurement and lending teams check an overseas factory claim. Keep findings useful across roles: describe the evidence, the uncertainty and what to verify next. The loan is one example.
 
 ## Start here on a fresh clone
 
-Use Python 3.11+ and Poppler (`pdftotext`, `pdfseparate`, `pdfunite`, `pdfinfo`) on PATH. Run from the repository root:
+Use Python 3.11+ and Poppler (`pdftotext`, `pdftoppm`, `pdfseparate`, `pdfunite`, `pdfinfo`) on PATH. Run from the repository root:
 
 ```sh
 python3 -m venv .venv
@@ -14,17 +14,22 @@ python3 -m venv .venv
 .venv/bin/python -m unittest discover -s tests -t .
 ```
 
-These checks need no paid model call. `fetch` downloads the two reference PDFs. Expect 29/29 citation anchors and 48 tests at handoff. Check skips: missing PDF tools, uncached PDFs or missing provider dependencies can leave tests unexecuted.
+These checks need no paid model call. `fetch` downloads the two reference PDFs. Expect 29/29 citation anchors and 60 tests at handoff. Check skips: missing PDF tools, uncached PDFs or missing provider dependencies can leave tests unexecuted.
 
 For live work, copy `.env.example` to `.env` if absent. Follow [provider setup](README.md#choose-an-extraction-provider). Set `TUCE_PROVIDER=openai` and your endpoint, model and key, or install `requirements-extract.txt` and select `claude`. The compatible endpoint was tested live; Claude was tested with a fake client. Restart the workspace after changing settings.
 
 ## Two paths through Tuce
 
-**Analyst workspace:** run `.venv/bin/python -m tuce.workspace`, then open http://127.0.0.1:8765. A fresh clone has empty history: `.cache/investigations/` is local and ignored. Select **New investigation**. Each matching PDF can incur one model request. Reopening a saved report makes no model call.
+**Analyst workspace:** run `.venv/bin/python -m tuce.workspace`, then open http://127.0.0.1:8765. A fresh clone has empty history: `.cache/investigations/` is local and ignored. Select **新建调查 / New investigation**. Each investigation allows up to four model requests including follow-ups. Reopening a saved report makes no model call and preserves the original verdict.
+
+- `tuce/web/language.js` uses a saved language preference, then browser languages (Traditional Chinese, Simplified Chinese or English), then English. Keep all three in sync across progress, failures, copy and print. `tuce/chinese.py` handles search aliases, saved scope labels and report wording. New extractions request all three labels in one call. Never translate Vietnamese evidence anchors or use an alias to establish ownership.
 
 - `tuce/workspace.py` serves `tuce/web/` and `/api/investigations` on loopback. It runs one investigation at a time and saves completed reports.
-- `tuce/discovery.py` searches the Nghệ An notice index and `tuce/filings.json`. It follows up to four matching notices. `tuce/research.py` considers up to four PDFs, ranks up to six pages per PDF, sends page text to the selected model and checks returned quotations and values. Use the short operator name and a Vietnamese product label when no English alias matches.
-- Start with `Viet Glory` / `Footwear` for live discovery. The observed case returned **Needs review** because the filing mixes project phases. `Goertek` / `Microphones` and `Luxshare` / `Headphones` used indexed PDFs. See [evaluation results](plans/02-evaluation.md) for the figures. Verify the origin shown in each report; the public index can change.
+- `tuce/findings.py` builds the read-only case view and copy/print findings. Recheck unresolved scope notes on a copy of the saved analysis. Label any new conclusion separately and preserve the original verdict in history. The browser uses UTC dates.
+- `tuce/filing_figures.py` indexes manually reviewed physical pages by exact PDF digest. Only show process figures for matching products. Compare the rendered crop with the full original before adding an entry. Figures are for inspection and never drive model input or the verdict.
+- `tuce/followup.py` chooses the next action. `tuce/discovery.py` searches the Nghệ An index and `tuce/filings.json`. `tuce/research.py` ranks six initial pages per PDF. For missing or inconsistent records, inspect the permit scope, try up to three additional pages per filing, then broaden the notice search once. Stop at a supported answer or four PDF attempts / four model requests. Never splice approval and request figures from different filings.
+- `Viet Glory` / `Footwear` illustrates why a phase total alone cannot settle a conflict. PDF p. 15 explicitly compares the approval and request and explains the unimplemented expansion. Without that note, preserve **Needs review** unless new evidence resolves the gap. `Goertek` / `Microphones` and `Luxshare` / `Headphones` used indexed PDFs. See [evaluation](plans/02-evaluation.md).
+- `tuce/pdf_evidence.py` renders cached, digest-checked physical PDF pages with Poppler. Mark all matching cells when the quote cannot distinguish one. When no exact match exists, show the page without inventing a crop. Check both zoom levels in the browser after changes.
 
 **Detailed Luxshare CLI:** `tuce report` defaults to hand-reviewed facts in `corpus/`. This is the path for D4/D9 transfers, amendment gaps and withholding evidence. `tuce extract` runs the separate structured extraction pipeline (`selection.py`, `extract.py`, `ingest.py`, `extract_eval.py`). To inspect its output, pass `--case .cache/extracted/luxshare-nghean-2/case` to `report`. The workspace uses its own annual-capacity schema and does not run `compare.py`'s transfer analysis.
 

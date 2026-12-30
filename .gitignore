@@ -3,6 +3,7 @@
 .env.*
 !.env.example
 /.cache/
+/.taste-skill/
 /data/raw/
 /data/private/
 /reports/

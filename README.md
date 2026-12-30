@@ -1,8 +1,8 @@
 # Tuce 實證
 
-Did a factory increase capacity for a specific product, or did it move existing equipment? Tuce is a proposed research agent for Hong Kong credit analysts checking manufacturing claims against Vietnamese filings.
+Did a factory increase capacity for a specific product, or did it move existing equipment? Tuce helps investment, procurement and lending teams check factory expansion claims against Vietnamese filings.
 
-**Start with [the loan example](Tuce.md)** for the problem, evidence and proposed answer.
+See [the loan example](Tuce.md) for one way to use the evidence.
 
 ## Project plans
 
@@ -20,7 +20,15 @@ With Python 3.11+, Poppler and the [provider settings](#choose-an-extraction-pro
 
 Open http://127.0.0.1:8765 and select **New investigation**. Try `Viet Glory` / `Footwear`, `Goertek` / `Microphones` or `Luxshare` / `Headphones`. Click a figure to inspect the original quotation, page context and PDF. Completed investigations live in `.cache/investigations/` on this machine. Opening a saved report makes no model request.
 
-Discovery searches the Nghệ An public permit index and a small catalog of previously identified PDFs. Each result shows its origin. The search considers up to four matching notices, up to four PDFs and six pages per PDF. Use Vietnamese product terms for products outside the English aliases. The workspace compares annual capacity within each filing. Source text matches do not establish whether a revision was implemented. Check the cited columns before relying on the result.
+Discovery searches the Nghệ An public permit index and a small catalog of previously identified PDFs. Each result shows its origin. Use Vietnamese product terms for products outside the English aliases. Follow the activity log to see which pages were read and why Tuce searched further. A gap can trigger a scope check, up to three more pages beyond the initial six, or a broader search by product. Each investigation considers up to four PDF candidates and makes at most four model requests. Each filing is assessed separately.
+
+Select a figure to see its highlighted quotation in the cached PDF. Use **Show full page** to check column headings or **Enlarge** to read a row. If the cached PDF is unavailable, use the publisher link. Saved investigations keep their original verdict. If the scope check explains a previously unresolved case, the report shows both findings using the same saved pages. Run a new investigation to search for newer sources.
+
+The workspace uses the first supported browser language and falls back to English. Choose **繁體中文**, **简体中文** or **English** at the top right to remember an override in this browser. Try **立訊精密 / 耳機** or **歌尔 / 麦克风**. For unrecognised aliases, use the operator’s English or Vietnamese name and a Vietnamese product term. Older labels without a known translation stay in the original language. Vietnamese quotes always remain verbatim.
+
+**Copy findings** and **Print report** use the same text in the selected language, including annual figures, page references, links and what to verify next. Percentages compare requested or planned capacity with prior approval. They do not measure production or shipments. Search saved investigations by company or product. On narrow screens open the investigations panel from the top left.
+
+**Site map** opens the original permit map for the reviewed Luxshare and Goertek filings. **Production flow** opens the filing diagram for Luxshare headphones, Goertek microphones or Viet Glory footwear. Zoom, drag or open the complete PDF page. These are historical filing images, not live satellite data. The tabs appear only for reviewed file versions and relevant products.
 
 The CLI below reproduces the separate, detailed Luxshare line-transfer comparison from a prepared case.
 

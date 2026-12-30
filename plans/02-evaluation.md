@@ -3,7 +3,8 @@
 ## Steps
 
 - [ ] Independently label the development case and a second manufacturer's filings.
-- [ ] Exercise wrong-site, missing-evidence and conflicting-revision cases.
+- [x] Exercise missing evidence, conflicting figures and the follow-up budget on regression cases.
+- [ ] Test wrong-site matches and conflicting revisions on unseen documents.
 - [ ] Compare the agent with a general research assistant under equal conditions.
 - [ ] Report raw results and ask an analyst to check the conclusions.
 
@@ -12,10 +13,16 @@
 ### Workspace trials beyond the development case
 
 - **Goertek / Microphones** (indexed permit, PDF pp. 12–13): 356,750,000 to 500,000,000 units/year, a design capacity increase of 143,250,000. No evidence of actual output.
-- **Viet Glory / Footwear** (live provincial archive, PDF pp. 15 and 18): the 34.6 million pair expansion and 25 million pair request appear alongside partial phases. The workspace withheld a single change and requested review.
+- **Viet Glory / Footwear** (live provincial archive, PDF pp. 15 and 18): the original run withheld a single change. Rechecking the saved evidence with the follow-up logic identified the explanation on p. 15: the 34.6 million pair expansion did not proceed and the request was for 25 million pairs/year. Removing the explanatory note left the case unresolved. Neither figure measures shipments.
 - **Luxshare / Headphones** (indexed permit, PDF p. 14): unchanged at 12 million units/year. This is a regression case.
 
-These are observed case results, not a general accuracy estimate. The source excerpts in `tests/test_research.py` exercise missing evidence, conflicting scopes and company/product matching without paid calls.
+These are observed case results, not a general accuracy estimate. The [verification commands](../README.md#run) check the reviewed source set. Unit tests also cover missing evidence, separate filings, follow-up limits, repeated values and the scope note required for reconciliation.
+
+### Workspace checks (2026-12-30)
+
+- Compared the three saved cases across English, Simplified Chinese and Traditional Chinese. Checked browser language selection for Hong Kong, Taiwan and mainland China, English fallback for Vietnamese, and persistence after an explicit choice. These checks exercised saved outputs; they do not measure translation quality on unseen filings.
+- Inspected the maps on Luxshare PDF p. 139 and Goertek p. 48 and the production diagrams on Luxshare p. 21, Goertek p. 14 and Viet Glory p. 21. These are manually indexed figures tied to the reviewed PDF versions.
+- Removing Goertek p. 13 withheld the increase. The 29/29 anchors from `tuce verify` belong to the fixed reference case, not an accuracy score for live search.
 
 ### Luxshare development run
 
@@ -34,7 +41,7 @@ The full extraction first failed entity validation, then timed out in prompt mod
 
 A second candidate in the same document: in Table 1.18, electronic cable lines (“Dây cáp, dây kết nối thiết bị điện tử”) go from D6 40 + D12 80 = 120 to D6 80 + D10 120 + D12 0 = 200. The notes describe these as transfers that keep capacity unchanged (“giữ nguyên công suất”), and Table 1.1 keeps cables at 62,000,000/year. As extracted, the transfers do not reconcile. Label this case before running it.
 
-Use the [Goertek Microelectronics Vina application](https://datafiles.nghean.gov.vn/nan-ubnd/2916/steeringdocument/Bao_cao_cap_lai_GPMT_Goertek_1762510033-trang.pdf) as a candidate second case. Have a reviewer label the relevant rows and scope before the first run. Keep these labels out of prompts, indexes and examples. Mark deliberately altered documents as synthetic.
+Keep the [Goertek application](https://datafiles.nghean.gov.vn/nan-ubnd/2916/steeringdocument/Bao_cao_cap_lai_GPMT_Goertek_1762510033-trang.pdf) as a regression case. For a held-out evaluation, choose an unfamiliar manufacturer and independently label the relevant rows and scope before the first run. Keep expected answers out of prompts, indexes and examples. Mark deliberately altered documents as synthetic.
 
 ## Fair comparison
 

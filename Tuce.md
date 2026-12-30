@@ -1,8 +1,10 @@
-# Tuce | How does a bank check what's happening at a factory overseas?
+# Tuce | Did the factory actually expand?
 
-I have an idea for the [Hong Kong AI Agents Challenge](https://www.cyberport.hk/file/news/hong-kong-ai-agent-challenge-agents-in-actions/). We could build an AI research assistant that helps banks check whether a factory in Vietnam can make as much as a company expects to sell.
+Tuce checks factory expansion claims against public filings. Start with the operator and the product. The answer shows what changed, where the numbers came from, and what still needs checking.
 
-## Imagine you're the person at the bank reviewing a loan
+A buyer wants to know whether a supplier can take a larger order. An investor wants to test a sales forecast. A lender wants to know how a manufacturer will repay a loan. All three need to know whether the factory added capacity for the **specific product** they care about.
+
+## One example: a loan application
 
 A Chinese electronics company asks your Hong Kong bank to lend it $50 million. Here's the pitch:
 
@@ -12,7 +14,7 @@ Before you recommend the loan, you'd want to check one assumption: **What change
 
 Checking the facts behind a deal is called *due diligence*. In this hypothetical case, the company publishes financial reports in Chinese and English. A local company it owns operates the factory under a Vietnamese name. Details about the equipment sit in a provincial government archive, inside an application for an environmental permit.
 
-Why an environmental permit? To explain how much waste a factory might produce, the operator describes what it plans to make, how much, and which equipment it will use. That's useful evidence for a banker who knows where to look.
+Why an environmental permit? To explain how much waste a factory might produce, the operator describes what it plans to make, how much, and which equipment it will use.
 
 ## Here's a real example we found
 
@@ -30,13 +32,13 @@ Look at building D9 alone and it seems like a big expansion. It went from 20 pro
 
 Here's the part that makes this useful. Table 1.1 shows that the factory's total planned production capacity went up across all products, while the figure for headphones and audio components stayed at 12 million units per year. The factory could expand without increasing its capacity to make the product our hypothetical loan depends on.
 
-The loan story is fictional. Luxshare's filing openly describes the move. We picked it because we can check the answer ourselves.
+The loan story is fictional. Luxshare's filing openly describes the move. The line count covers the buildings listed in the table. The HKEX subsidiary name matches the operator by name only; the report does not give a Vietnamese company identifier.
 
-## What would the banker actually see?
+## What can we check today?
 
-They'd type: *“Did Luxshare's Nghệ An factory expand headphone production capacity?”*
+In the [workspace](README.md#analyst-workspace), enter **Luxshare** and **Headphones**. The Vietnamese application shows 12 million units a year in both columns on PDF page 14. Select either figure to inspect the row. The original site map and production diagram help identify the facility and process.
 
-Tuce would find the local company, look up its filings, compare the plans, and follow clues across documents. For example, if it found ten extra lines in D9, it would check whether those lines came from elsewhere. It would return a short answer in English or Chinese, with links to the exact rows in the Vietnamese documents:
+The [detailed CLI report](README.md#run) uses reviewed excerpts to explain the D4/D9 transfer. That analysis is separate from the workspace’s annual comparison. Together, the two checks support this answer:
 
 > **What we found:** The revised plan keeps annual headphone and audio component capacity at 12 million units. Ten lines changed buildings.
 >
@@ -44,14 +46,12 @@ Tuce would find the local company, look up its filings, compare the plans, and f
 >
 > **What to ask next:** Request last year's monthly production figures and the proposed shift schedule. Those would help show whether there's room to fill more orders with the existing equipment.
 
-That's what a bank might pay for: less time hunting through records and a better question to ask before lending money.
+For a buyer, the next question might be how much of that capacity is already committed to other orders. An investor might ask for monthly shipments by product.
 
-## Why I think we could build this
+## Where we start
 
-We can read the Vietnamese sources ourselves and spot when the AI misunderstands them. A lot of the engineering is familiar backend work: matching names to company IDs, tracking changes between document versions, and making sure a transfer doesn't get counted as a purchase.
+The workspace searches Nghệ An’s public environmental permit archive and a small catalog of previously identified filings. It presents findings in English, Traditional Chinese or Simplified Chinese and keeps Vietnamese quotes alongside the figures. It cannot yet discover factories across Vietnam or automatically confirm ownership from a brand name.
 
-For the competition, we'd start with electronics factories in Vietnam. The Finance & Business track specifically asks for an agent that checks multiple sources and recommends what a bank should investigate next.
+The [challenge entry](plans/03-submission.md) uses the lending example. The [evaluation](plans/02-evaluation.md) also covers a microphone manufacturer and a footwear factory.
 
-Longer term, a bank could follow every factory behind its loans and get an alert when a new filing changes something it relied on. That gives us a reason to keep the records up to date and the bank a reason to subscribe.
-
-The first thing I'd want to learn from a banker is simple: **The last time you reviewed an overseas factory expansion, how did you check the numbers, and what was hardest to verify?**
+The next test is to use an unfamiliar company from a real decision. **How did you check the last expansion claim you saw, and would this evidence have changed what you asked for?**
