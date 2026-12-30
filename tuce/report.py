@@ -1,4 +1,4 @@
-"""Render an Analysis as a short Markdown report for a credit analyst."""
+"""Render an Analysis as a short Markdown research report."""
 
 from __future__ import annotations
 

@@ -78,7 +78,7 @@ SCHEMA = _obj({
 })
 
 SYSTEM = """\
-You extract facts from Vietnamese environmental permit applications for credit analysts. \
+You extract facts from Vietnamese environmental permit applications for industrial research. \
 Analysts rely on every number being traceable to the page, so accuracy matters more than coverage: \
 leave something out rather than guess.
 
